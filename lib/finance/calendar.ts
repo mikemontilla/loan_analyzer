@@ -9,3 +9,8 @@ export function monthOfPeriod(start: YearMonth, firstPeriod: number, period: num
     month: (monthIndex % MONTHS_PER_YEAR) + 1,
   };
 }
+
+/** Month following the given date; used as the first payment month of a new simulation. */
+export function monthAfter(date: Date): YearMonth {
+  return monthOfPeriod({ year: date.getFullYear(), month: date.getMonth() + 1 }, 0, 1);
+}

@@ -1,10 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SimulationConfigStep } from "@/components/config/SimulationConfigStep";
+import { LoanForm } from "@/components/form/LoanForm";
+import { ResultsPanel } from "@/components/results/ResultsPanel";
+import { useLoanAnalysis } from "@/hooks/useLoanAnalysis";
 import {
   DEFAULT_CONFIG_FORM_VALUES,
+  DEFAULT_LOAN_FORM_VALUES,
+  type LoanFormValues,
   type SimulationConfigFormValues,
 } from "@/lib/validation/formValues";
 import { validateSimulationConfig } from "@/lib/validation/schema";
@@ -18,6 +23,8 @@ export function Simulator() {
   const [configValues, setConfigValues] = useState<SimulationConfigFormValues>(
     DEFAULT_CONFIG_FORM_VALUES,
   );
+  // Lives here, not in the form, so the loan data survives a visit to the configuration step
+  const [loanValues, setLoanValues] = useState<LoanFormValues>(DEFAULT_LOAN_FORM_VALUES);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const hasMounted = useRef(false);
 
@@ -27,9 +34,11 @@ export function Simulator() {
     hasMounted.current = true;
   }, [step]);
 
-  const config = validateSimulationConfig(configValues);
+  const configResult = useMemo(() => validateSimulationConfig(configValues), [configValues]);
+  const config = configResult.success ? configResult.data : null;
+  const { analysis, errors, isUpdating } = useLoanAnalysis(loanValues, config);
 
-  if (step === "config" || !config.success) {
+  if (step === "config" || !config) {
     return (
       <SimulationConfigStep
         values={configValues}
@@ -42,10 +51,10 @@ export function Simulator() {
 
   return (
     <div className="flex flex-col gap-4">
-      <ConfigSummary config={config.data} onOpenConfig={() => setStep("config")} />
+      <ConfigSummary config={config} onOpenConfig={() => setStep("config")} />
       <section
         aria-labelledby="loan-title"
-        className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+        className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
       >
         <h2
           id="loan-title"
@@ -55,7 +64,9 @@ export function Simulator() {
         >
           {t("loanTitle")}
         </h2>
+        <LoanForm values={loanValues} onChange={setLoanValues} errors={errors} />
       </section>
+      <ResultsPanel analysis={analysis} config={config} isUpdating={isUpdating} />
     </div>
   );
 }

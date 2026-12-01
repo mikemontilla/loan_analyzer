@@ -50,6 +50,15 @@ export function formatInteger(value: Decimal): string {
   return formatter("integer", APP_LOCALE, { maximumFractionDigits: 0 }).format(rounded(value, 0));
 }
 
+/**
+ * REQ-004: groups thousands while the user types an amount in pesos. Everything after a
+ * decimal comma is dropped, so a pasted "100.000.000,50" stays 100.000.000.
+ */
+export function groupThousandsInput(text: string): string {
+  const wholeDigits = text.split(",")[0].replace(/\D/g, "");
+  return wholeDigits === "" ? "" : formatInteger(new Decimal(wholeDigits));
+}
+
 function normalize(text: string): string | null {
   if (!NUMERIC_CHARS.test(text)) return null;
   const commas = text.split(",").length - 1;

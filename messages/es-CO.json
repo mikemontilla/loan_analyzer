@@ -31,6 +31,27 @@
     "usuryOn": "Tasa de usura: {rate} E.A.",
     "usuryOff": "Sin tasa de usura"
   },
+  "loan": {
+    "principalLabel": "Monto del crédito",
+    "principalHint": "En pesos, por ejemplo 100.000.000.",
+    "rateLabel": "Tasa de interés (%)",
+    "rateHint": "Escribe el porcentaje: 14 significa 14 %.",
+    "rateTypeLabel": "Tipo de tasa",
+    "rateTypes": {
+      "effectiveAnnual": "E.A. (efectiva anual)",
+      "monthly": "M.V. (mes vencido)",
+      "nominalAnnualMonthly": "N.A.M.V. (nominal anual mes vencido)"
+    },
+    "termLabel": "Plazo (meses)",
+    "termHint": "Entre 1 y 360 meses."
+  },
+  "results": {
+    "title": "Resultados",
+    "empty": "Completa el monto, la tasa y el plazo para ver los resultados.",
+    "summary": {
+      "installment": "Cuota mensual"
+    }
+  },
   "errors": {
     "required": "Este dato es obligatorio.",
     "invalidNumber": "Escribe un número válido, por ejemplo 100.000.000 o 14,5.",
