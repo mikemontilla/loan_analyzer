@@ -7,5 +7,41 @@
   "disclaimer": {
     "title": "Herramienta educativa",
     "body": "Esta herramienta es educativa y no constituye asesoría financiera. Los resultados son estimaciones; confirma siempre las condiciones con tu entidad financiera. Tus datos no salen de tu navegador."
+  },
+  "config": {
+    "title": "Antes de empezar",
+    "intro": "Estos ajustes aplican a todas tus simulaciones. Ambos son opcionales y puedes cambiarlos después.",
+    "inflationLabel": "Incluir inflación",
+    "inflationHint": "Muestra los resultados también en pesos de hoy.",
+    "expectedInflationLabel": "Inflación esperada (% E.A.)",
+    "expectedInflationHint": "Por ejemplo, 5 para un 5 % anual.",
+    "usuryRateLabel": "Tasa de usura (% E.A.)",
+    "usuryRateHint": "Opcional. Si la escribes, te avisamos cuando la tasa de tu crédito la supere.",
+    "currencyLabel": "Moneda",
+    "currencyValue": "{code} (peso colombiano)",
+    "start": "Iniciar simulación",
+    "startBlocked": "Completa o corrige los datos marcados para iniciar la simulación."
+  },
+  "simulator": {
+    "loanTitle": "Datos del crédito",
+    "openConfig": "Configuración",
+    "configSummary": "Configuración actual",
+    "inflationOn": "Inflación esperada: {rate} E.A.",
+    "inflationOff": "Sin inflación",
+    "usuryOn": "Tasa de usura: {rate} E.A.",
+    "usuryOff": "Sin tasa de usura"
+  },
+  "errors": {
+    "required": "Este dato es obligatorio.",
+    "invalidNumber": "Escribe un número válido, por ejemplo 100.000.000 o 14,5.",
+    "mustBePositive": "Debe ser mayor que 0.",
+    "mustBeNonNegative": "No puede ser negativo.",
+    "mustBeInteger": "Debe ser un número entero, sin decimales.",
+    "termRange": "El plazo debe estar entre 1 y 360 meses.",
+    "currentPeriodRange": "La cuota actual debe ser menor que el plazo.",
+    "extraStartRange": "La cuota del abono debe estar entre la cuota actual y el plazo.",
+    "extraEndBeforeStart": "La cuota final no puede ser anterior a la cuota de inicio.",
+    "extraEndAfterTerm": "La cuota final no puede superar el plazo.",
+    "inflationRequired": "Escribe la inflación esperada o desactiva la inflación."
   }
 }

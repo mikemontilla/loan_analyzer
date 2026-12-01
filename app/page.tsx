@@ -1,11 +1,13 @@
 import { AppHeader } from "@/components/layout/AppHeader";
 import { Disclaimer } from "@/components/layout/Disclaimer";
+import { Simulator } from "@/components/simulator/Simulator";
 
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
       <AppHeader />
       <Disclaimer />
+      <Simulator />
     </main>
   );
 }
