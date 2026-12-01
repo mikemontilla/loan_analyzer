@@ -117,22 +117,41 @@ export interface ScheduleStart {
   initialExtraPayment: Decimal;
 }
 
-function contextFor(input: LoanInput): ScheduleContext {
+function contextFor(input: LoanInput, startPeriod: number): ScheduleContext {
   return {
     input,
     monthlyRate: toMonthlyRate(input.rate),
-    startPeriod: 0,
+    startPeriod,
     extras: expandExtraPayments(input.extraPayments, input.termMonths),
   };
 }
 
+/** REQ-014: theoretical balance after `currentPeriod` installments, without extra payments. */
+export function estimateBalance(input: LoanInput, currentPeriod: number): Decimal {
+  if (currentPeriod === 0) return new Decimal(input.principal);
+  const theoretical = { ...input, extraPayments: [], currentLoan: undefined };
+  const rows = scheduleFrom(contextFor(theoretical, 0), new Decimal(input.principal));
+  return rows[currentPeriod - 1]?.closingBalance ?? new Decimal(0);
+}
+
+function startingBalance(input: LoanInput): Decimal {
+  const current = input.currentLoan;
+  if (!current || current.currentPeriod === 0) return new Decimal(input.principal);
+  // REQ-014: the user's balance wins over the estimate; it may include past payments or rate changes
+  return current.balance === "estimate"
+    ? estimateBalance(input, current.currentPeriod)
+    : new Decimal(current.balance);
+}
+
 export function scheduleStart(input: LoanInput): ScheduleStart {
-  const ctx = contextFor(input);
-  const startBalance = new Decimal(input.principal);
-  const { applied } = applyExtra(startBalance, ctx.extras.get(ctx.startPeriod));
-  return { startPeriod: ctx.startPeriod, startBalance, initialExtraPayment: applied };
+  const startPeriod = input.currentLoan?.currentPeriod ?? 0;
+  const startBalance = startingBalance(input);
+  const extras = expandExtraPayments(input.extraPayments, input.termMonths);
+  const { applied } = applyExtra(startBalance, extras.get(startPeriod));
+  return { startPeriod, startBalance, initialExtraPayment: applied };
 }
 
 export function buildAmortizationSchedule(input: LoanInput): ScheduleRow[] {
-  return scheduleFrom(contextFor(input), scheduleStart(input).startBalance);
+  const start = scheduleStart(input);
+  return scheduleFrom(contextFor(input, start.startPeriod), start.startBalance);
 }
