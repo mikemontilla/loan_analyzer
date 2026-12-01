@@ -89,8 +89,9 @@ function shouldReplan(ctx: ScheduleContext, row: ScheduleRow): boolean {
 
 function scheduleFrom(ctx: ScheduleContext, initialBalance: Decimal): ScheduleRow[] {
   // Spec edge case: an extra payment at the starting period acts as a smaller loan
-  const initialExtra = applyExtra(initialBalance, ctx.extras.get(ctx.startPeriod));
-  let balance = initialBalance.minus(initialExtra.applied);
+  let balance = initialBalance.minus(
+    applyExtra(initialBalance, ctx.extras.get(ctx.startPeriod)).applied,
+  );
   let plan = planAmount(ctx, balance, ctx.startPeriod);
   const rows: ScheduleRow[] = [];
 
@@ -108,12 +109,30 @@ function scheduleFrom(ctx: ScheduleContext, initialBalance: Decimal): ScheduleRo
   return rows;
 }
 
-export function buildAmortizationSchedule(input: LoanInput): ScheduleRow[] {
-  const ctx: ScheduleContext = {
+export interface ScheduleStart {
+  /** Last installment already paid (0 for a new loan) */
+  startPeriod: number;
+  startBalance: Decimal;
+  /** Extra payment applied at startPeriod, before the first simulated installment */
+  initialExtraPayment: Decimal;
+}
+
+function contextFor(input: LoanInput): ScheduleContext {
+  return {
     input,
     monthlyRate: toMonthlyRate(input.rate),
     startPeriod: 0,
     extras: expandExtraPayments(input.extraPayments, input.termMonths),
   };
-  return scheduleFrom(ctx, new Decimal(input.principal));
+}
+
+export function scheduleStart(input: LoanInput): ScheduleStart {
+  const ctx = contextFor(input);
+  const startBalance = new Decimal(input.principal);
+  const { applied } = applyExtra(startBalance, ctx.extras.get(ctx.startPeriod));
+  return { startPeriod: ctx.startPeriod, startBalance, initialExtraPayment: applied };
+}
+
+export function buildAmortizationSchedule(input: LoanInput): ScheduleRow[] {
+  return scheduleFrom(contextFor(input), scheduleStart(input).startBalance);
 }
