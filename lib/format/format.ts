@@ -1,0 +1,76 @@
+import { Decimal, type CurrencyCode } from "@/lib/finance";
+import { APP_LOCALE } from "@/lib/i18n/config";
+import { CURRENCIES } from "./currency";
+
+const PERCENT_SCALE = 100;
+const THOUSANDS_GROUPED = /^-?\d{1,3}(\.\d{3})+$/;
+const NUMERIC_CHARS = /^-?[\d.,]+$/;
+const IGNORED_CHARS = /[\s $%]/g;
+
+const formatters = new Map<string, Intl.NumberFormat>();
+
+function formatter(key: string, locale: string, options: Intl.NumberFormatOptions) {
+  let cached = formatters.get(key);
+  if (!cached) {
+    cached = new Intl.NumberFormat(locale, options);
+    formatters.set(key, cached);
+  }
+  return cached;
+}
+
+function rounded(value: Decimal, digits: number): number {
+  return new Decimal(value).toDecimalPlaces(digits, Decimal.ROUND_HALF_UP).toNumber();
+}
+
+/** REQ-004: the single function that rounds money for display. */
+export function formatMoney(amount: Decimal, currency: CurrencyCode): string {
+  const { locale, fractionDigits } = CURRENCIES[currency];
+  const options: Intl.NumberFormatOptions = {
+    style: "currency",
+    currency,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  };
+  return formatter(`money:${currency}`, locale, options).format(rounded(amount, fractionDigits));
+}
+
+/** Formats a decimal rate (0.14) as a percentage ("14%"). */
+export function formatPercent(rate: Decimal, decimals = 2): string {
+  const options = {
+    style: "percent",
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  } as const;
+  return formatter(`percent:${decimals}`, APP_LOCALE, options).format(
+    rounded(new Decimal(rate).times(PERCENT_SCALE), decimals) / PERCENT_SCALE,
+  );
+}
+
+export function formatInteger(value: Decimal): string {
+  return formatter("integer", APP_LOCALE, { maximumFractionDigits: 0 }).format(rounded(value, 0));
+}
+
+function normalize(text: string): string | null {
+  if (!NUMERIC_CHARS.test(text)) return null;
+  const commas = text.split(",").length - 1;
+  if (commas > 1) return null;
+  // Colombian format: dots group thousands and the comma is the decimal separator
+  if (commas === 1) return text.replace(/\./g, "").replace(",", ".");
+  if (THOUSANDS_GROUPED.test(text)) return text.replace(/\./g, "");
+  const dots = text.split(".").length - 1;
+  // A lone dot that cannot be a thousands separator ("14.5") is read as decimal
+  return dots <= 1 ? text : null;
+}
+
+/** REQ-030: parses what a Colombian user types ("100.000.000", "14,5"); null when it isn't a number. */
+export function parseLocaleNumber(text: string): Decimal | null {
+  const cleaned = text.replace(IGNORED_CHARS, "");
+  if (cleaned === "") return null;
+  const normalized = normalize(cleaned);
+  if (normalized === null || !/\d/.test(normalized) || normalized.endsWith(".")) return null;
+  try {
+    return new Decimal(normalized);
+  } catch {
+    return null;
+  }
+}
