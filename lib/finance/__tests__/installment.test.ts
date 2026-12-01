@@ -8,7 +8,10 @@ const monthlyRate14Ea = toMonthlyRate({ value: new Decimal("0.14"), type: "effec
 
 describe("fixedInstallment", () => {
   it("REQ-018 case 1: $100.000.000 at 14% EA over 240 months → $1.184.038", () => {
-    expectWithinOnePeso(fixedInstallment(new Decimal(100_000_000), monthlyRate14Ea, 240), 1_184_038);
+    expectWithinOnePeso(
+      fixedInstallment(new Decimal(100_000_000), monthlyRate14Ea, 240),
+      1_184_038,
+    );
   });
 
   it("REQ-018 case 8: 0% rate divides the balance evenly without division by zero", () => {

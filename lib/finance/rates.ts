@@ -5,9 +5,7 @@ import type { InterestRate, RateEquivalents } from "./types";
 const ONE = new Decimal(1);
 
 export function effectiveAnnualToMonthly(effectiveAnnualRate: Decimal): Decimal {
-  return ONE.plus(effectiveAnnualRate)
-    .pow(ONE.div(MONTHS_PER_YEAR))
-    .minus(1);
+  return ONE.plus(effectiveAnnualRate).pow(ONE.div(MONTHS_PER_YEAR)).minus(1);
 }
 
 export function monthlyToEffectiveAnnual(monthlyRate: Decimal): Decimal {

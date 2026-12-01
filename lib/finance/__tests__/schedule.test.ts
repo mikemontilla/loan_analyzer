@@ -11,7 +11,10 @@ describe("buildAmortizationSchedule — base schedule", () => {
   it("REQ-018 case 1: 240 rows and total interest $184.169.079", () => {
     const rows = buildAmortizationSchedule(case1Input());
     expect(rows).toHaveLength(240);
-    expectWithinOnePeso(sum(rows, (r) => r.interest), 184_169_079);
+    expectWithinOnePeso(
+      sum(rows, (r) => r.interest),
+      184_169_079,
+    );
     expectWithinOnePeso(rows[0].installment, 1_184_038);
     expect(rows[0].openingBalance.toString()).toBe("100000000");
   });
@@ -48,20 +51,28 @@ describe("buildAmortizationSchedule — base schedule", () => {
 
   it("REQ-010: life insurance on the initial amount is constant and costs more than on the balance", () => {
     const onBalance = buildAmortizationSchedule(
-      case1Input({ lifeInsurance: { kind: "monthlyRate", value: new Decimal("0.0005"), base: "balance" } }),
+      case1Input({
+        lifeInsurance: { kind: "monthlyRate", value: new Decimal("0.0005"), base: "balance" },
+      }),
     );
     const onPrincipal = buildAmortizationSchedule(
-      case1Input({ lifeInsurance: { kind: "monthlyRate", value: new Decimal("0.0005"), base: "principal" } }),
+      case1Input({
+        lifeInsurance: { kind: "monthlyRate", value: new Decimal("0.0005"), base: "principal" },
+      }),
     );
     expect(onBalance[0].lifeInsurance.toString()).toBe("50000");
     expect(onBalance[1].lifeInsurance.lessThan(onBalance[0].lifeInsurance)).toBe(true);
     expect(onPrincipal.every((r) => r.lifeInsurance.toString() === "50000")).toBe(true);
-    expect(sum(onPrincipal, (r) => r.lifeInsurance).greaterThan(sum(onBalance, (r) => r.lifeInsurance))).toBe(true);
+    expect(
+      sum(onPrincipal, (r) => r.lifeInsurance).greaterThan(sum(onBalance, (r) => r.lifeInsurance)),
+    ).toBe(true);
   });
 
   it("REQ-010: fixed-amount life insurance is the same every month", () => {
     const rows = buildAmortizationSchedule(
-      case1Input({ lifeInsurance: { kind: "fixedAmount", value: new Decimal(30_000), base: "balance" } }),
+      case1Input({
+        lifeInsurance: { kind: "fixedAmount", value: new Decimal(30_000), base: "balance" },
+      }),
     );
     expect(rows.every((r) => r.lifeInsurance.toString() === "30000")).toBe(true);
   });
@@ -79,7 +90,9 @@ describe("buildAmortizationSchedule — base schedule", () => {
   });
 
   it("assigns calendar months from firstPaymentMonth, rolling December into January", () => {
-    const rows = buildAmortizationSchedule(case1Input({ firstPaymentMonth: { year: 2026, month: 11 } }));
+    const rows = buildAmortizationSchedule(
+      case1Input({ firstPaymentMonth: { year: 2026, month: 11 } }),
+    );
     expect(rows.slice(0, 3).map((r) => [r.period, r.year, r.month])).toEqual([
       [1, 2026, 11],
       [2, 2026, 12],
