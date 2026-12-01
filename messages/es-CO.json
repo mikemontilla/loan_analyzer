@@ -1,0 +1,11 @@
+{
+  "app": {
+    "title": "Analizador de créditos",
+    "tagline": "Descubre cuánto vas a pagar en total por tu crédito y cuánto ahorras con abonos extraordinarios.",
+    "metaDescription": "Calcula la cuota, los intereses y el costo total de un crédito en pesos colombianos, y simula abonos extraordinarios."
+  },
+  "disclaimer": {
+    "title": "Herramienta educativa",
+    "body": "Esta herramienta es educativa y no constituye asesoría financiera. Los resultados son estimaciones; confirma siempre las condiciones con tu entidad financiera. Tus datos no salen de tu navegador."
+  }
+}
