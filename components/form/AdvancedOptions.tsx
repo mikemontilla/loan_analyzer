@@ -2,35 +2,37 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import type { AmortizationSystem, LifeInsurance } from "@/lib/finance";
-import { DEFAULT_LOAN_FORM_VALUES } from "@/lib/validation/formValues";
+import type { AmortizationSystem } from "@/lib/finance";
+import { LIFE_INSURANCE_EXPENSE_ID, type LoanFormValues } from "@/lib/validation/formValues";
 import type { LoanSectionProps } from "./fieldErrors";
 import { MoneyInput } from "./MoneyInput";
+import { MonthlyExpensesEditor } from "./MonthlyExpensesEditor";
 import { SelectField } from "./SelectField";
-import { TextField } from "./TextField";
 
 const SYSTEMS: AmortizationSystem[] = ["fixedInstallment", "constantPrincipal"];
-const INSURANCE_KINDS: LifeInsurance["kind"][] = ["monthlyRate", "fixedAmount"];
-const INSURANCE_BASES: LifeInsurance["base"][] = ["balance", "principal"];
 
-const ADVANCED_FIELDS = [
-  "system",
-  "lifeInsuranceKind",
-  "lifeInsuranceValue",
-  "lifeInsuranceBase",
-  "otherMonthlyCharges",
-  "upfrontCosts",
-] as const;
+/** True when the user changed anything from a new form's advanced defaults. */
+function hasAdvancedValues(values: LoanFormValues): boolean {
+  const [first, ...others] = values.monthlyExpenses;
+  const untouchedExpenses =
+    others.length === 0 &&
+    first?.id === LIFE_INSURANCE_EXPENSE_ID &&
+    first.value === "" &&
+    first.kind === "balanceRate";
+  return values.system !== "fixedInstallment" || values.upfrontCosts !== "" || !untouchedExpenses;
+}
 
-// REQ-009 to REQ-012: settings with defaults, kept out of the way of the basic form
-export function AdvancedOptions({ values, update, errorText, markVisited }: LoanSectionProps) {
+// REQ-009, REQ-010, REQ-012: settings with defaults, kept out of the way of the basic form
+export function AdvancedOptions({
+  values,
+  update,
+  errorText,
+  markVisited,
+  errorAt,
+}: LoanSectionProps) {
   const t = useTranslations("loan.advanced");
   // Reopen when coming back to the form with advanced values already set
-  const [open, setOpen] = useState(() =>
-    ADVANCED_FIELDS.some((field) => values[field] !== DEFAULT_LOAN_FORM_VALUES[field]),
-  );
-  const isRate = values.lifeInsuranceKind === "monthlyRate";
-  const InsuranceInput = isRate ? TextField : MoneyInput;
+  const [open, setOpen] = useState(() => hasAdvancedValues(values));
 
   return (
     <details
@@ -42,67 +44,13 @@ export function AdvancedOptions({ values, update, errorText, markVisited }: Loan
         {t("title")}
       </summary>
       <div className="flex flex-col gap-5 border-t border-slate-200 p-4">
-        <SelectField
-          id="system"
-          label={t("systemLabel")}
-          value={values.system}
-          options={SYSTEMS.map((system) => ({ value: system, label: t(`systems.${system}`) }))}
-          onChange={(system) => update({ system })}
-          className="sm:max-w-sm"
-        />
-
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-2 text-sm font-semibold text-slate-900">
-            {t("insuranceTitle")}
-          </legend>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <SelectField
-              id="life-insurance-kind"
-              label={t("insuranceKindLabel")}
-              value={values.lifeInsuranceKind}
-              options={INSURANCE_KINDS.map((kind) => ({
-                value: kind,
-                label: t(`insuranceKinds.${kind}`),
-              }))}
-              // The old value means something else under the new kind (% vs pesos)
-              onChange={(lifeInsuranceKind) =>
-                update({ lifeInsuranceKind, lifeInsuranceValue: "" })
-              }
-            />
-            <InsuranceInput
-              id="life-insurance-value"
-              label={isRate ? t("insuranceRateLabel") : t("insuranceAmountLabel")}
-              hint={isRate ? t("insuranceRateHint") : undefined}
-              value={values.lifeInsuranceValue}
-              onChange={(lifeInsuranceValue) => update({ lifeInsuranceValue })}
-              onBlur={() => markVisited("lifeInsuranceValue")}
-              error={errorText("lifeInsuranceValue")}
-            />
-            {isRate && (
-              <SelectField
-                id="life-insurance-base"
-                label={t("insuranceBaseLabel")}
-                value={values.lifeInsuranceBase}
-                options={INSURANCE_BASES.map((base) => ({
-                  value: base,
-                  label: t(`insuranceBases.${base}`),
-                }))}
-                onChange={(lifeInsuranceBase) => update({ lifeInsuranceBase })}
-              />
-            )}
-          </div>
-          {isRate && <p className="text-sm text-slate-700">{t("insuranceBaseNote")}</p>}
-        </fieldset>
-
         <div className="grid gap-4 sm:grid-cols-2">
-          <MoneyInput
-            id="other-monthly-charges"
-            label={t("otherChargesLabel")}
-            hint={t("otherChargesHint")}
-            value={values.otherMonthlyCharges}
-            onChange={(otherMonthlyCharges) => update({ otherMonthlyCharges })}
-            onBlur={() => markVisited("otherMonthlyCharges")}
-            error={errorText("otherMonthlyCharges")}
+          <SelectField
+            id="system"
+            label={t("systemLabel")}
+            value={values.system}
+            options={SYSTEMS.map((system) => ({ value: system, label: t(`systems.${system}`) }))}
+            onChange={(system) => update({ system })}
           />
           <MoneyInput
             id="upfront-costs"
@@ -114,6 +62,12 @@ export function AdvancedOptions({ values, update, errorText, markVisited }: Loan
             error={errorText("upfrontCosts")}
           />
         </div>
+        <hr className="border-slate-200" />
+        <MonthlyExpensesEditor
+          expenses={values.monthlyExpenses}
+          onChange={(monthlyExpenses) => update({ monthlyExpenses })}
+          errorAt={errorAt}
+        />
       </div>
     </details>
   );

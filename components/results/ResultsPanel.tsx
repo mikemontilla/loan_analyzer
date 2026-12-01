@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import type { LoanAnalysis, LoanInput, SimulationConfig } from "@/lib/finance";
-import { CurrentLoanNotice } from "./CurrentLoanNotice";
 import { RateEquivalences } from "./RateEquivalences";
 import { SummaryCards } from "./SummaryCards";
 import { UsuryAlert } from "./UsuryAlert";
@@ -31,14 +30,6 @@ export function ResultsPanel({ analysis, input, config, isUpdating }: ResultsPan
             <UsuryAlert
               effectiveAnnualRate={analysis.rates.effectiveAnnualRate}
               usuryRate={config.usuryRate}
-            />
-          )}
-          {analysis.currentLoan && input.currentLoan && (
-            <CurrentLoanNotice
-              status={analysis.currentLoan}
-              currentPeriod={input.currentLoan.currentPeriod}
-              lastPeriod={analysis.summary.lastPeriod}
-              currency={config.currency}
             />
           )}
           <SummaryCards analysis={analysis} input={input} currency={config.currency} />

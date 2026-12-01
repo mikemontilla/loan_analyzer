@@ -12,4 +12,6 @@ export interface LoanSectionProps {
   /** Translated error for the field, or undefined when it should not be shown yet */
   errorText: (field: LoanTextField) => string | undefined;
   markVisited: (field: LoanTextField) => void;
+  /** Translated error at a nested path such as "monthlyExpenses.0.value" */
+  errorAt: (path: string) => string | undefined;
 }

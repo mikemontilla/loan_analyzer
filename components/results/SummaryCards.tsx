@@ -50,7 +50,7 @@ export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
   const installmentDetails: string[] = [];
   if (!summary.firstTotalPayment.equals(summary.firstInstallment)) {
     installmentDetails.push(
-      t("installmentWithCharges", { amount: money(summary.firstTotalPayment) }),
+      t("installmentWithExpenses", { amount: money(summary.firstTotalPayment) }),
     );
   }
   // REQ-009: with constant principal the installment shrinks every month
@@ -78,8 +78,8 @@ export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
       <dl className="grid gap-3 sm:grid-cols-2">
         <Figure
           size="small"
-          label={t("totalInsuranceAndCharges")}
-          value={money(summary.totalInsuranceAndCharges)}
+          label={t("totalMonthlyExpenses")}
+          value={money(summary.totalMonthlyExpenses)}
         />
         <Figure
           size="small"

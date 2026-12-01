@@ -6,7 +6,6 @@ import type { RateType } from "@/lib/finance";
 import type { LoanFormValues } from "@/lib/validation/formValues";
 import type { FieldErrors } from "@/lib/validation/schema";
 import { AdvancedOptions } from "./AdvancedOptions";
-import { CurrentLoanFields } from "./CurrentLoanFields";
 import type { LoanSectionProps, LoanTextField } from "./fieldErrors";
 import { MoneyInput } from "./MoneyInput";
 import { SelectField } from "./SelectField";
@@ -35,7 +34,8 @@ export function LoanForm({ values, onChange, errors }: LoanFormProps) {
     if (!key || (values[field] === "" && !visited.has(field))) return undefined;
     return tRoot(key);
   };
-  const section: LoanSectionProps = { values, update, errorText, markVisited };
+  const errorAt = (path: string) => (errors[path] ? tRoot(errors[path]) : undefined);
+  const section: LoanSectionProps = { values, update, errorText, markVisited, errorAt };
 
   return (
     <div className="flex flex-col gap-5">
@@ -76,7 +76,6 @@ export function LoanForm({ values, onChange, errors }: LoanFormProps) {
           error={errorText("termMonths")}
         />
       </div>
-      <CurrentLoanFields {...section} />
       <AdvancedOptions {...section} />
     </div>
   );

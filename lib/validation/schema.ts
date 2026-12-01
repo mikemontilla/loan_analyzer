@@ -4,9 +4,9 @@ import {
   MAX_TERM_MONTHS,
   MIN_TERM_MONTHS,
   type CurrencyCode,
-  type CurrentLoan,
   type ExtraPayment,
   type LoanInput,
+  type MonthlyExpense,
   type SimulationConfig,
   type YearMonth,
 } from "@/lib/finance";
@@ -97,6 +97,20 @@ const extraPaymentSchema = z.object({
   mode: z.enum(["reduceTerm", "reduceInstallment"]),
 });
 
+const monthlyExpenseSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    kind: z.enum(["balanceRate", "principalRate", "fixedAmount"]),
+    value: decimalOrZero(nonNegative),
+  })
+  .transform(({ id, kind, value }): MonthlyExpense => ({
+    id,
+    kind,
+    // REQ-010: rate kinds are typed as a monthly percentage
+    value: kind === "fixedAmount" ? value : percent(value),
+  }));
+
 const loanFieldsSchema = z.object({
   principal: requiredDecimal(positive, wholeNumber),
   rate: requiredDecimal(nonNegative),
@@ -106,49 +120,24 @@ const loanFieldsSchema = z.object({
     between(MIN_TERM_MONTHS, MAX_TERM_MONTHS, "errors.termRange"),
   ),
   system: z.enum(["fixedInstallment", "constantPrincipal"]),
-  lifeInsuranceKind: z.enum(["monthlyRate", "fixedAmount"]),
-  lifeInsuranceValue: decimalOrZero(nonNegative),
-  lifeInsuranceBase: z.enum(["balance", "principal"]),
-  otherMonthlyCharges: decimalOrZero(nonNegative),
+  monthlyExpenses: z.array(monthlyExpenseSchema),
   upfrontCosts: decimalOrZero(nonNegative),
-  isCurrentLoan: z.boolean(),
-  currentPeriod: z.string(),
-  currentBalance: z.string(),
-  estimateBalance: z.boolean(),
   extraPayments: z.array(extraPaymentSchema),
 });
 
 type LoanFields = z.output<typeof loanFieldsSchema>;
 type ExtraPaymentFields = LoanFields["extraPayments"][number];
 
-// REQ-013/014: the current installment must leave at least one installment to simulate
-function readCurrentLoan(
-  form: LoanFields,
-  termMonths: number,
-  ctx: z.RefinementCtx,
-): CurrentLoan | null | undefined {
-  if (!form.isCurrentLoan) return undefined;
-  const period = readField(ctx, ["currentPeriod"], form.currentPeriod, [
-    wholeNumber,
-    between(0, termMonths - 1, "errors.currentPeriodRange"),
-  ]);
-  const balance = form.estimateBalance
-    ? ("estimate" as const)
-    : readField(ctx, ["currentBalance"], form.currentBalance, [positive]);
-  if (period === null || balance === null) return null;
-  return { currentPeriod: period.toNumber(), balance };
-}
-
 function readExtraPayment(
   payment: ExtraPaymentFields,
   index: number,
-  firstPeriod: number,
   termMonths: number,
   ctx: z.RefinementCtx,
 ): ExtraPayment | null {
   const path = (field: string) => ["extraPayments", index, field];
   const startPeriod = payment.startPeriod.toNumber();
-  if (startPeriod < firstPeriod || startPeriod > termMonths) {
+  // Installment 0 means right after disbursement, before the first installment
+  if (startPeriod > termMonths) {
     issue(ctx, "errors.extraStartRange", path("startPeriod"));
     return null;
   }
@@ -166,27 +155,18 @@ function readExtraPayment(
 /** Shared by the form and the engine (spec: one schema for both). Output is the engine input. */
 export const loanFormSchema = loanFieldsSchema.transform((form, ctx) => {
   const termMonths = form.termMonths.toNumber();
-  const currentLoan = readCurrentLoan(form, termMonths, ctx);
-  const firstExtraPeriod = currentLoan ? currentLoan.currentPeriod : 0;
   const extraPayments = form.extraPayments.map((payment, index) =>
-    readExtraPayment(payment, index, firstExtraPeriod, termMonths, ctx),
+    readExtraPayment(payment, index, termMonths, ctx),
   );
-  if (currentLoan === null || extraPayments.some((payment) => payment === null)) return z.NEVER;
+  if (extraPayments.some((payment) => payment === null)) return z.NEVER;
 
-  const insuranceValue = form.lifeInsuranceValue;
   return {
     principal: form.principal,
     rate: { value: percent(form.rate), type: form.rateType },
     termMonths,
     system: form.system,
-    lifeInsurance: {
-      kind: form.lifeInsuranceKind,
-      value: form.lifeInsuranceKind === "monthlyRate" ? percent(insuranceValue) : insuranceValue,
-      base: form.lifeInsuranceBase,
-    },
-    otherMonthlyCharges: form.otherMonthlyCharges,
+    monthlyExpenses: form.monthlyExpenses,
     upfrontCosts: form.upfrontCosts,
-    currentLoan,
     extraPayments: extraPayments as ExtraPayment[],
   };
 });

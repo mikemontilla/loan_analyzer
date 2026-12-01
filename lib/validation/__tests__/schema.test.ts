@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { Decimal } from "@/lib/finance";
 import {
+  createDefaultLoanFormValues,
   DEFAULT_CONFIG_FORM_VALUES,
-  DEFAULT_LOAN_FORM_VALUES,
   type ExtraPaymentFormValues,
   type LoanFormValues,
+  type MonthlyExpenseFormValues,
 } from "../formValues";
 import { validateLoanForm, validateSimulationConfig } from "../schema";
 
 const FIRST_PAYMENT_MONTH = { year: 2027, month: 1 };
 
 const case1: LoanFormValues = {
-  ...DEFAULT_LOAN_FORM_VALUES,
+  ...createDefaultLoanFormValues("Seguro de vida"),
   principal: "100.000.000",
   rate: "14",
   termMonths: "240",
@@ -24,6 +25,14 @@ const extra = (overrides: Partial<ExtraPaymentFormValues> = {}): ExtraPaymentFor
   startPeriod: "12",
   endPeriod: "",
   mode: "reduceTerm",
+  ...overrides,
+});
+
+const expense = (overrides: Partial<MonthlyExpenseFormValues>): MonthlyExpenseFormValues => ({
+  id: "e",
+  name: "Gasto",
+  kind: "fixedAmount",
+  value: "",
   ...overrides,
 });
 
@@ -47,10 +56,10 @@ describe("validateLoanForm — valid input", () => {
     expect(input.rate.type).toBe("effectiveAnnual");
     expect(input.termMonths).toBe(240);
     expect(input.system).toBe("fixedInstallment");
-    expect(input.otherMonthlyCharges.isZero()).toBe(true);
     expect(input.upfrontCosts.isZero()).toBe(true);
-    expect(input.lifeInsurance.value.isZero()).toBe(true);
-    expect(input.currentLoan).toBeUndefined();
+    expect(input.monthlyExpenses).toEqual([
+      { id: "life-insurance", kind: "balanceRate", value: new Decimal(0) },
+    ]);
     expect(input.extraPayments).toEqual([]);
     expect(input.firstPaymentMonth).toEqual(FIRST_PAYMENT_MONTH);
   });
@@ -63,57 +72,34 @@ describe("validateLoanForm — valid input", () => {
     expect(inputOf({ ...case1, rate: "0" }).rate.value.isZero()).toBe(true);
   });
 
-  it("REQ-010: monthly insurance is a percentage, a fixed insurance is an amount", () => {
-    const monthly = inputOf({
-      ...case1,
-      lifeInsuranceValue: "0,05",
-      lifeInsuranceBase: "principal",
-    });
-    expect(monthly.lifeInsurance).toEqual({
-      kind: "monthlyRate",
-      value: new Decimal("0.0005"),
-      base: "principal",
-    });
-    const fixed = inputOf({
-      ...case1,
-      lifeInsuranceKind: "fixedAmount",
-      lifeInsuranceValue: "30.000",
-    });
-    expect(fixed.lifeInsurance.value.toString()).toBe("30000");
+  it("REQ-010: the default form has an empty life insurance charged on the balance", () => {
+    expect(createDefaultLoanFormValues("Seguro de vida").monthlyExpenses).toEqual([
+      { id: "life-insurance", name: "Seguro de vida", kind: "balanceRate", value: "" },
+    ]);
   });
 
-  it("REQ-011/012: charges and upfront costs are read as amounts", () => {
-    const input = inputOf({ ...case1, otherMonthlyCharges: "15.000", upfrontCosts: "2.000.000" });
-    expect(input.otherMonthlyCharges.toString()).toBe("15000");
-    expect(input.upfrontCosts.toString()).toBe("2000000");
-  });
-
-  it("REQ-013/014: a loan in progress uses the entered balance or asks for an estimate", () => {
-    const entered = inputOf({
-      ...case1,
-      isCurrentLoan: true,
-      currentPeriod: "12",
-      currentBalance: "95.000.000",
-    });
-    expect(entered.currentLoan).toEqual({ currentPeriod: 12, balance: new Decimal(95_000_000) });
-    const estimated = inputOf({
-      ...case1,
-      isCurrentLoan: true,
-      currentPeriod: "12",
-      currentBalance: "",
-      estimateBalance: true,
-    });
-    expect(estimated.currentLoan).toEqual({ currentPeriod: 12, balance: "estimate" });
-  });
-
-  it("REQ-013: current-loan fields are ignored when the loan is new", () => {
+  it("REQ-010: % expenses are monthly percentages and fixed expenses are amounts; names stay in the form", () => {
     const input = inputOf({
       ...case1,
-      isCurrentLoan: false,
-      currentPeriod: "abc",
-      currentBalance: "-1",
+      monthlyExpenses: [
+        expense({ id: "a", name: "Seguro de vida", kind: "balanceRate", value: "0,05" }),
+        expense({ id: "b", name: "Seguro de incendio", kind: "principalRate", value: "0,01" }),
+        expense({ id: "c", name: "Cuota de manejo", kind: "fixedAmount", value: "30.000" }),
+        expense({ id: "d", name: "", kind: "fixedAmount", value: "" }),
+      ],
     });
-    expect(input.currentLoan).toBeUndefined();
+    expect(input.monthlyExpenses).toEqual([
+      { id: "a", kind: "balanceRate", value: new Decimal("0.0005") },
+      { id: "b", kind: "principalRate", value: new Decimal("0.0001") },
+      { id: "c", kind: "fixedAmount", value: new Decimal(30_000) },
+      { id: "d", kind: "fixedAmount", value: new Decimal(0) },
+    ]);
+  });
+
+  it("REQ-012: upfront costs are read as an amount", () => {
+    expect(inputOf({ ...case1, upfrontCosts: "2.000.000" }).upfrontCosts.toString()).toBe(
+      "2000000",
+    );
   });
 
   it("REQ-015: converts extra payments; one-time payments ignore the end period", () => {
@@ -179,47 +165,27 @@ describe("validateLoanForm — errors", () => {
     expect(errorsOf({ ...case1, termMonths: "12,5" }).termMonths).toBe("errors.mustBeInteger");
   });
 
-  it("REQ-030: rate, insurance, charges and costs cannot be negative", () => {
+  it("REQ-030: rate, monthly expenses and costs cannot be negative", () => {
     const errors = errorsOf({
       ...case1,
       rate: "-1",
-      lifeInsuranceValue: "-1",
-      otherMonthlyCharges: "-1",
+      monthlyExpenses: [expense({ kind: "balanceRate", value: "-1" })],
       upfrontCosts: "-1",
     });
     expect(errors).toMatchObject({
       rate: "errors.mustBeNonNegative",
-      lifeInsuranceValue: "errors.mustBeNonNegative",
-      otherMonthlyCharges: "errors.mustBeNonNegative",
+      "monthlyExpenses.0.value": "errors.mustBeNonNegative",
       upfrontCosts: "errors.mustBeNonNegative",
     });
   });
 
-  it("REQ-013/030: the current installment must be lower than the term", () => {
+  it("REQ-030: a mistyped monthly expense is flagged on its own row", () => {
     const errors = errorsOf({
       ...case1,
-      isCurrentLoan: true,
-      currentPeriod: "240",
-      currentBalance: "1.000",
+      monthlyExpenses: [expense({ id: "a" }), expense({ id: "b", value: "abc" })],
     });
-    expect(errors.currentPeriod).toBe("errors.currentPeriodRange");
-  });
-
-  it("REQ-014/030: an entered current balance must be positive", () => {
-    const errors = errorsOf({
-      ...case1,
-      isCurrentLoan: true,
-      currentPeriod: "12",
-      currentBalance: "0",
-    });
-    expect(errors.currentBalance).toBe("errors.mustBePositive");
-    const missing = errorsOf({
-      ...case1,
-      isCurrentLoan: true,
-      currentPeriod: "12",
-      currentBalance: "",
-    });
-    expect(missing.currentBalance).toBe("errors.required");
+    expect(errors["monthlyExpenses.1.value"]).toBe("errors.invalidNumber");
+    expect(errors["monthlyExpenses.0.value"]).toBeUndefined();
   });
 
   it("REQ-015/030: extra payment amount must be positive", () => {
@@ -231,18 +197,6 @@ describe("validateLoanForm — errors", () => {
   it("REQ-015/030: extra payment cannot start after the term", () => {
     const errors = errorsOf({ ...case1, extraPayments: [extra({ startPeriod: "241" })] });
     expect(errors["extraPayments.0.startPeriod"]).toBe("errors.extraStartRange");
-  });
-
-  it("REQ-015/030: extra payment cannot start before the current installment of a loan in progress", () => {
-    const errors = errorsOf({
-      ...case1,
-      isCurrentLoan: true,
-      currentPeriod: "12",
-      estimateBalance: true,
-      extraPayments: [extra({ id: "a", startPeriod: "5" }), extra({ id: "b", startPeriod: "12" })],
-    });
-    expect(errors["extraPayments.0.startPeriod"]).toBe("errors.extraStartRange");
-    expect(errors["extraPayments.1.startPeriod"]).toBeUndefined();
   });
 
   it("REQ-015/030: a recurring payment cannot end before it starts or after the term", () => {

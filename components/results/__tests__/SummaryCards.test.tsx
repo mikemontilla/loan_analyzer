@@ -22,10 +22,10 @@ describe("SummaryCards", () => {
     expect(await figure("Por cada $1 prestado pagas")).toBe("$ 1,00");
   });
 
-  it("REQ-018: without insurance or charges the installment shows no second amount", async () => {
+  it("REQ-018: without monthly expenses the installment shows no second amount", async () => {
     const user = await startSimulation();
     await fillLoan(user, CASE_1);
     await screen.findByText("Cuota mensual");
-    expect(screen.queryByText(/Con seguros y cargos/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Con gastos mensuales/)).not.toBeInTheDocument();
   });
 });
