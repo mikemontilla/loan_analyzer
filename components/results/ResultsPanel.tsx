@@ -1,16 +1,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { LoanAnalysis, SimulationConfig } from "@/lib/finance";
+import type { LoanAnalysis, LoanInput, SimulationConfig } from "@/lib/finance";
+import { RateEquivalences } from "./RateEquivalences";
 import { SummaryCards } from "./SummaryCards";
+import { UsuryAlert } from "./UsuryAlert";
 
 interface ResultsPanelProps {
   analysis: LoanAnalysis | null;
+  input: LoanInput | null;
   config: SimulationConfig;
   isUpdating: boolean;
 }
 
-export function ResultsPanel({ analysis, config, isUpdating }: ResultsPanelProps) {
+export function ResultsPanel({ analysis, input, config, isUpdating }: ResultsPanelProps) {
   const t = useTranslations("results");
   return (
     <section
@@ -21,9 +24,16 @@ export function ResultsPanel({ analysis, config, isUpdating }: ResultsPanelProps
       <h2 id="results-title" className="text-xl font-semibold text-slate-900">
         {t("title")}
       </h2>
-      {analysis ? (
-        <div className={isUpdating ? "opacity-60 transition-opacity" : "transition-opacity"}>
+      {analysis && input ? (
+        <div className={`flex flex-col gap-5 transition-opacity ${isUpdating ? "opacity-60" : ""}`}>
+          {analysis.usuryExceeded && config.usuryRate && (
+            <UsuryAlert
+              effectiveAnnualRate={analysis.rates.effectiveAnnualRate}
+              usuryRate={config.usuryRate}
+            />
+          )}
           <SummaryCards analysis={analysis} currency={config.currency} />
+          <RateEquivalences rates={analysis.rates} rateType={input.rate.type} />
         </div>
       ) : (
         <p className="text-sm text-slate-700">{t("empty")}</p>

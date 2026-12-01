@@ -5,6 +5,7 @@ import {
   analyzeLoan,
   monthAfter,
   type LoanAnalysis,
+  type LoanInput,
   type SimulationConfig,
   type YearMonth,
 } from "@/lib/finance";
@@ -19,6 +20,8 @@ const firstPaymentMonthOnServer = () => null;
 
 export interface LoanAnalysisState {
   analysis: LoanAnalysis | null;
+  /** The validated input behind `analysis` (may lag the form while typing) */
+  input: LoanInput | null;
   errors: FieldErrors;
   /** True while the results still reflect older input (REQ-029 keeps typing responsive) */
   isUpdating: boolean;
@@ -42,11 +45,12 @@ export function useLoanAnalysis(
     return result.success ? {} : result.errors;
   }, [values, firstPaymentMonth]);
 
-  const analysis = useMemo(() => {
-    if (!firstPaymentMonth || !config) return null;
+  const { analysis, input } = useMemo(() => {
+    if (!firstPaymentMonth || !config) return { analysis: null, input: null };
     const result = validateLoanForm(deferredValues, firstPaymentMonth);
-    return result.success ? analyzeLoan(result.data, config) : null;
+    if (!result.success) return { analysis: null, input: null };
+    return { analysis: analyzeLoan(result.data, config), input: result.data };
   }, [deferredValues, firstPaymentMonth, config]);
 
-  return { analysis, errors, isUpdating: deferredValues !== values };
+  return { analysis, input, errors, isUpdating: deferredValues !== values };
 }

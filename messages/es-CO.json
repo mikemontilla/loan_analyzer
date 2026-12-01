@@ -50,6 +50,20 @@
     "empty": "Completa el monto, la tasa y el plazo para ver los resultados.",
     "summary": {
       "installment": "Cuota mensual"
+    },
+    "rates": {
+      "title": "Tu tasa en sus tres equivalencias",
+      "value": "{rate} {type}",
+      "note": "{rate} {type} equivale a {effectiveAnnual} E.A.",
+      "types": {
+        "effectiveAnnual": "E.A.",
+        "monthly": "M.V.",
+        "nominalAnnualMonthly": "N.A.M.V."
+      }
+    },
+    "usury": {
+      "title": "Tu tasa supera la tasa de usura",
+      "body": "La tasa de tu crédito ({rate} E.A.) supera la tasa de usura que configuraste ({usuryRate} E.A.). Los resultados se calculan igual; verifica estas condiciones con tu entidad."
     }
   },
   "errors": {

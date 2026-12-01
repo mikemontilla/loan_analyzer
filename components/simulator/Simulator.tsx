@@ -36,7 +36,7 @@ export function Simulator() {
 
   const configResult = useMemo(() => validateSimulationConfig(configValues), [configValues]);
   const config = configResult.success ? configResult.data : null;
-  const { analysis, errors, isUpdating } = useLoanAnalysis(loanValues, config);
+  const { analysis, input, errors, isUpdating } = useLoanAnalysis(loanValues, config);
 
   if (step === "config" || !config) {
     return (
@@ -66,7 +66,7 @@ export function Simulator() {
         </h2>
         <LoanForm values={loanValues} onChange={setLoanValues} errors={errors} />
       </section>
-      <ResultsPanel analysis={analysis} config={config} isUpdating={isUpdating} />
+      <ResultsPanel analysis={analysis} input={input} config={config} isUpdating={isUpdating} />
     </div>
   );
 }
