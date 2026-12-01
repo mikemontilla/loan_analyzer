@@ -6,6 +6,7 @@ import type { RateType } from "@/lib/finance";
 import type { LoanFormValues } from "@/lib/validation/formValues";
 import type { FieldErrors } from "@/lib/validation/schema";
 import { AdvancedOptions } from "./AdvancedOptions";
+import { CurrentLoanFields } from "./CurrentLoanFields";
 import type { LoanSectionProps, LoanTextField } from "./fieldErrors";
 import { MoneyInput } from "./MoneyInput";
 import { SelectField } from "./SelectField";
@@ -75,6 +76,7 @@ export function LoanForm({ values, onChange, errors }: LoanFormProps) {
           error={errorText("termMonths")}
         />
       </div>
+      <CurrentLoanFields {...section} />
       <AdvancedOptions {...section} />
     </div>
   );

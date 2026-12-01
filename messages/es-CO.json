@@ -44,6 +44,17 @@
     },
     "termLabel": "Plazo (meses)",
     "termHint": "Entre 1 y 360 meses.",
+    "currentLoan": {
+      "title": "Crédito en curso",
+      "switchLabel": "Mi crédito ya está en curso",
+      "switchHint": "Simula desde la cuota en la que vas, con el saldo que debes hoy.",
+      "periodLabel": "Cuota actual",
+      "periodHint": "Número de la última cuota que pagaste, por ejemplo 12.",
+      "balanceLabel": "Saldo actual",
+      "balanceHint": "Lo encuentras en tu extracto.",
+      "estimateLabel": "No lo sé, calcúlalo",
+      "estimateHint": "Lo estimamos con el monto, la tasa, el plazo y la cuota actual."
+    },
     "advanced": {
       "title": "Opciones avanzadas",
       "systemLabel": "Sistema de amortización",
@@ -89,6 +100,11 @@
       "effectiveAnnualCostUnavailable": "No disponible",
       "effectiveAnnualCostHint": "Lo que de verdad te cuesta el crédito al año, sumando intereses, seguros, cargos y costos iniciales.",
       "effectiveAnnualCostUnavailableHint": "No se puede calcular con estos datos, por ejemplo cuando los costos iniciales igualan o superan el monto."
+    },
+    "currentLoan": {
+      "range": "Cifras desde la cuota {first} hasta la {last}.",
+      "estimated": "Saldo estimado en la cuota {period}: {balance}. Lo calculamos con la tabla teórica, así que puede ser distinto de tu extracto por pagos adelantados o ajustes del banco. Si tienes el extracto, escribe el saldo real para un resultado más preciso.",
+      "differs": "Tu saldo ({balance}) es distinto del de la tabla teórica para la cuota {period} ({theoretical}). La diferencia puede venir de abonos o cambios de tasa pasados; usamos el tuyo."
     },
     "rates": {
       "title": "Tu tasa en sus tres equivalencias",

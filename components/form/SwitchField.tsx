@@ -6,16 +6,25 @@ interface SwitchFieldProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   hint?: string;
+  /** A switch turns a feature on; a checkbox marks a choice ("No lo sé, calcúlalo") */
+  kind?: "switch" | "checkbox";
 }
 
-export function SwitchField({ id, label, checked, onChange, hint }: SwitchFieldProps) {
+export function SwitchField({
+  id,
+  label,
+  checked,
+  onChange,
+  hint,
+  kind = "switch",
+}: SwitchFieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   return (
     <div className="flex items-start gap-3">
       <input
         id={id}
         type="checkbox"
-        role="switch"
+        role={kind === "switch" ? "switch" : undefined}
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
         aria-describedby={hintId}
