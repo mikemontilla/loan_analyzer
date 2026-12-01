@@ -22,16 +22,28 @@ function rounded(value: Decimal, digits: number): number {
   return new Decimal(value).toDecimalPlaces(digits, Decimal.ROUND_HALF_UP).toNumber();
 }
 
+export interface MoneyFormatOptions {
+  /** Overrides the currency's digits, e.g. 2 for "por cada $1 prestado pagas $ 2,84" */
+  fractionDigits?: number;
+}
+
 /** REQ-004: the single function that rounds money for display. */
-export function formatMoney(amount: Decimal, currency: CurrencyCode): string {
-  const { locale, fractionDigits } = CURRENCIES[currency];
-  const options: Intl.NumberFormatOptions = {
+export function formatMoney(
+  amount: Decimal,
+  currency: CurrencyCode,
+  options: MoneyFormatOptions = {},
+): string {
+  const { locale } = CURRENCIES[currency];
+  const fractionDigits = options.fractionDigits ?? CURRENCIES[currency].fractionDigits;
+  const intlOptions: Intl.NumberFormatOptions = {
     style: "currency",
     currency,
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   };
-  return formatter(`money:${currency}`, locale, options).format(rounded(amount, fractionDigits));
+  return formatter(`money:${currency}:${fractionDigits}`, locale, intlOptions).format(
+    rounded(amount, fractionDigits),
+  );
 }
 
 /** Formats a decimal rate (0.14) as a percentage ("14%"). */

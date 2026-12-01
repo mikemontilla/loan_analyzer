@@ -49,7 +49,11 @@
     "title": "Resultados",
     "empty": "Completa el monto, la tasa y el plazo para ver los resultados.",
     "summary": {
-      "installment": "Cuota mensual"
+      "installment": "Cuota mensual",
+      "installmentWithCharges": "Con seguros y cargos: {amount}",
+      "totalInterest": "Total de intereses",
+      "totalPaid": "Total pagado",
+      "costPerPeso": "Por cada $1 prestado pagas"
     },
     "rates": {
       "title": "Tu tasa en sus tres equivalencias",

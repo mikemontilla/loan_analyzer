@@ -14,6 +14,13 @@ describe("formatMoney", () => {
     expect(formatMoney(new Decimal("0.5"), "COP")).toBe(`$${NBSP}1`);
     expect(formatMoney(new Decimal("184169078.516"), "COP")).toBe(`$${NBSP}184.169.079`);
   });
+
+  it("REQ-018: shows cents when a figure is a ratio, like the cost per peso borrowed", () => {
+    expect(formatMoney(new Decimal("2.84169079"), "COP", { fractionDigits: 2 })).toBe(
+      `$${NBSP}2,84`,
+    );
+    expect(formatMoney(new Decimal(1), "COP", { fractionDigits: 2 })).toBe(`$${NBSP}1,00`);
+  });
 });
 
 describe("formatPercent", () => {
