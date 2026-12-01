@@ -43,7 +43,34 @@
       "nominalAnnualMonthly": "N.A.M.V. (nominal anual mes vencido)"
     },
     "termLabel": "Plazo (meses)",
-    "termHint": "Entre 1 y 360 meses."
+    "termHint": "Entre 1 y 360 meses.",
+    "advanced": {
+      "title": "Opciones avanzadas",
+      "systemLabel": "Sistema de amortización",
+      "systems": {
+        "fixedInstallment": "Cuota fija (francesa)",
+        "constantPrincipal": "Abono constante a capital"
+      },
+      "insuranceTitle": "Seguro de vida",
+      "insuranceKindLabel": "Cómo se cobra el seguro de vida",
+      "insuranceKinds": {
+        "monthlyRate": "Porcentaje mensual",
+        "fixedAmount": "Valor fijo mensual"
+      },
+      "insuranceRateLabel": "Seguro de vida (% mensual)",
+      "insuranceRateHint": "Por ejemplo, 0,05 para un 0,05 % mensual.",
+      "insuranceAmountLabel": "Seguro de vida (valor mensual)",
+      "insuranceBaseLabel": "El seguro se calcula sobre",
+      "insuranceBases": {
+        "balance": "El saldo de la deuda",
+        "principal": "El monto inicial"
+      },
+      "insuranceBaseNote": "Sobre el saldo, el seguro baja a medida que pagas. Sobre el monto inicial, se mantiene igual durante todo el crédito y en total cuesta bastante más.",
+      "otherChargesLabel": "Otros cargos mensuales",
+      "otherChargesHint": "Cuota de manejo, seguro de incendio u otros cobros fijos cada mes.",
+      "upfrontCostsLabel": "Costos iniciales",
+      "upfrontCostsHint": "Estudio de crédito, avalúo, notaría. Se suman al total pagado y al costo efectivo anual."
+    }
   },
   "results": {
     "title": "Resultados",
@@ -53,7 +80,15 @@
       "installmentWithCharges": "Con seguros y cargos: {amount}",
       "totalInterest": "Total de intereses",
       "totalPaid": "Total pagado",
-      "costPerPeso": "Por cada $1 prestado pagas"
+      "costPerPeso": "Por cada $1 prestado pagas",
+      "firstInstallment": "Primera cuota",
+      "decreasingInstallment": "Baja cada mes hasta {amount} en la última cuota.",
+      "totalInsuranceAndCharges": "Total de seguros y cargos",
+      "effectiveAnnualCost": "Costo efectivo anual (CEA)",
+      "effectiveAnnualCostValue": "{rate} E.A.",
+      "effectiveAnnualCostUnavailable": "No disponible",
+      "effectiveAnnualCostHint": "Lo que de verdad te cuesta el crédito al año, sumando intereses, seguros, cargos y costos iniciales.",
+      "effectiveAnnualCostUnavailableHint": "No se puede calcular con estos datos, por ejemplo cuando los costos iniciales igualan o superan el monto."
     },
     "rates": {
       "title": "Tu tasa en sus tres equivalencias",

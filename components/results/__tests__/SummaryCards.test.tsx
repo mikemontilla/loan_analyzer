@@ -1,14 +1,7 @@
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { figure } from "@/test/figures";
 import { CASE_1, fillLoan, startSimulation } from "@/test/simulatorHelpers";
-
-async function figure(label: string) {
-  const term = await screen.findByText(label, { selector: "dt" });
-  const card = term.parentElement;
-  if (!card) throw new Error(`No card for ${label}`);
-  // Intl separates the currency symbol with a non-breaking space
-  return within(card).getByRole("definition").textContent?.replace(/\s/g, " ");
-}
 
 describe("SummaryCards", () => {
   it("REQ-018 case 1: installment, total interest, total paid and cost per peso", async () => {
