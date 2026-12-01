@@ -4,6 +4,7 @@ export { MAX_TERM_MONTHS, MIN_TERM_MONTHS, MONTHS_PER_YEAR } from "./constants";
 export { Decimal } from "./decimal";
 export type { LoanSummary } from "./indicators";
 export { rateEquivalents, toMonthlyRate } from "./rates";
+export { monthAfter } from "./calendar";
 export { buildAmortizationSchedule, estimateBalance } from "./schedule";
 export { savingsByTiming } from "./timing";
 export type { TimingPoint } from "./timing";
