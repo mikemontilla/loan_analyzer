@@ -83,7 +83,7 @@ export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
           label={t("totalInterest")}
           value={money(summary.totalInterest)}
           details={[
-            ...inTodayPesos(today?.totalInterestToday),
+            ...inTodayPesos(today?.current.totalInterest),
             ...(savings ? [t("interestSaved", { amount: money(savings.interestSaved) })] : []),
           ]}
         />
@@ -91,7 +91,7 @@ export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
           label={t("totalPaid")}
           value={money(summary.totalPaid)}
           details={[
-            ...inTodayPesos(today?.totalPaidToday),
+            ...inTodayPesos(today?.current.totalPaid),
             ...(savings && totalPaidSaved.greaterThan(0)
               ? [t("totalPaidSaved", { amount: money(totalPaidSaved) })]
               : []),

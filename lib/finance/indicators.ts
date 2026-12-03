@@ -18,9 +18,12 @@ export interface LoanSummary {
   costPerPesoBorrowed: Decimal;
 }
 
+/** Totals with each payment discounted to today's pesos (REQ-021) */
 export interface TodayPesosTotals {
-  totalPaidToday: Decimal;
-  totalInterestToday: Decimal;
+  totalPaid: Decimal;
+  totalInterest: Decimal;
+  totalMonthlyExpenses: Decimal;
+  costPerPesoBorrowed: Decimal;
 }
 
 const ZERO = new Decimal(0);
@@ -74,12 +77,17 @@ export function presentValueTotals(
   const start = scheduleStart(input);
   const factor = new Decimal(1).div(effectiveAnnualToMonthly(expectedInflation).plus(1));
   let discount = new Decimal(1);
-  let totalPaidToday = start.initialExtraPayment.plus(upfrontCostsFor(input, start.startPeriod));
-  let totalInterestToday = ZERO;
+  let totalPaid = start.initialExtraPayment.plus(upfrontCostsFor(input, start.startPeriod));
+  let totalInterest = ZERO;
+  let totalMonthlyExpenses = ZERO;
   for (const row of rows) {
     discount = discount.times(factor);
-    totalPaidToday = totalPaidToday.plus(row.totalPayment.times(discount));
-    totalInterestToday = totalInterestToday.plus(row.interest.times(discount));
+    totalPaid = totalPaid.plus(row.totalPayment.times(discount));
+    totalInterest = totalInterest.plus(row.interest.times(discount));
+    totalMonthlyExpenses = totalMonthlyExpenses.plus(row.monthlyExpenses.times(discount));
   }
-  return { totalPaidToday, totalInterestToday };
+  const costPerPesoBorrowed = start.startBalance.isZero()
+    ? ZERO
+    : totalPaid.div(start.startBalance);
+  return { totalPaid, totalInterest, totalMonthlyExpenses, costPerPesoBorrowed };
 }

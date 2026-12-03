@@ -4,6 +4,7 @@ import {
   presentValueTotals,
   summarizeSchedule,
   type LoanSummary,
+  type TodayPesosTotals,
 } from "./indicators";
 import { rateEquivalents } from "./rates";
 import { buildAmortizationSchedule, estimateBalance, scheduleStart } from "./schedule";
@@ -16,10 +17,9 @@ export interface ExtraPaymentSavings {
 }
 
 export interface TodayPesos {
-  totalPaidToday: Decimal;
-  totalInterestToday: Decimal;
-  baselineTotalPaidToday: Decimal;
-  baselineTotalInterestToday: Decimal;
+  current: TodayPesosTotals;
+  /** Same loan without extra payments */
+  baseline: TodayPesosTotals;
 }
 
 export interface CurrentLoanStatus {
@@ -49,12 +49,9 @@ function todayPesos(
   baselineRows: ScheduleRow[],
   inflation: Decimal,
 ): TodayPesos {
-  const current = presentValueTotals(input, rows, inflation);
-  const baseline = presentValueTotals(baselineInput, baselineRows, inflation);
   return {
-    ...current,
-    baselineTotalPaidToday: baseline.totalPaidToday,
-    baselineTotalInterestToday: baseline.totalInterestToday,
+    current: presentValueTotals(input, rows, inflation),
+    baseline: presentValueTotals(baselineInput, baselineRows, inflation),
   };
 }
 
@@ -101,7 +98,7 @@ export function analyzeLoan(input: LoanInput, config: SimulationConfig): LoanAna
             interestSaved: baselineSummary.totalInterest.minus(summary.totalInterest),
             monthsSaved: baselineSummary.lastPeriod - summary.lastPeriod,
             interestSavedToday: today
-              ? today.baselineTotalInterestToday.minus(today.totalInterestToday)
+              ? today.baseline.totalInterest.minus(today.current.totalInterest)
               : undefined,
           }
         : undefined,
