@@ -1,12 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Decimal, type CurrencyCode, type LoanAnalysis, type LoanInput } from "@/lib/finance";
-import { formatMoney, formatPercent } from "@/lib/format/format";
-import { ComparisonFigure, Figure, type Difference } from "./Figure";
+import type { CurrencyCode, LoanAnalysis, LoanInput } from "@/lib/finance";
+import { formatPercent } from "@/lib/format/format";
+import { Figure, renderFigure, useFigureFormat, type FigureEntry } from "./Figure";
 import { lowerInstallment } from "./lowerInstallment";
-
-const COST_PER_PESO_DIGITS = 2;
 
 interface SummaryCardsProps {
   analysis: LoanAnalysis;
@@ -14,77 +12,12 @@ interface SummaryCardsProps {
   currency: CurrencyCode;
 }
 
-type Format = (amount: Decimal) => string;
-type Saving = "interestSaved" | "paidLess" | "amountLess";
-
-/** Money formats and difference texts shared by the nominal and the today's-pesos cards. */
-export function useFigureFormat(currency: CurrencyCode) {
-  const t = useTranslations("results.comparison");
-  const money: Format = (amount) => formatMoney(amount, currency);
-  const ratio: Format = (amount) =>
-    formatMoney(amount, currency, { fractionDigits: COST_PER_PESO_DIGITS });
-  /** Baseline minus current; nothing when it rounds to zero on display. */
-  const difference = (
-    current: Decimal,
-    baseline: Decimal,
-    saving: Saving,
-    format: Format = money,
-  ): Difference | undefined => {
-    const gap = baseline.minus(current);
-    if (format(gap.abs()) === format(new Decimal(0))) return undefined;
-    return gap.greaterThan(0)
-      ? { text: t(saving, { amount: format(gap) }), tone: "saving" }
-      : { text: t("amountMore", { amount: format(gap.abs()) }), tone: "neutral" };
-  };
-  const installmentsDifference = (current: number, baseline: number): Difference | undefined => {
-    if (current === baseline) return undefined;
-    return current < baseline
-      ? { text: t("installmentsLess", { count: baseline - current }), tone: "saving" }
-      : { text: t("installmentsMore", { count: current - baseline }), tone: "neutral" };
-  };
-  return { money, ratio, difference, installmentsDifference };
-}
-
-export interface FigureEntry {
-  label: string;
-  current: string;
-  baseline: string;
-  difference?: Difference;
-  details?: string[];
-}
-
-/** One card per figure: a single value, or both scenarios when there are extra payments. */
-export function renderFigure(entry: FigureEntry, compare: boolean, size: "large" | "small") {
-  return compare ? (
-    <ComparisonFigure
-      key={entry.label}
-      label={entry.label}
-      withExtra={entry.current}
-      withoutExtra={entry.baseline}
-      difference={entry.difference}
-      details={entry.details}
-    />
-  ) : (
-    <Figure
-      key={entry.label}
-      size={size}
-      label={entry.label}
-      value={entry.current}
-      details={entry.details}
-    />
-  );
-}
-
 // REQ-018: headline figures; REQ-019: compared with not paying extra; REQ-020: effective annual cost
 export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
   const t = useTranslations("results.summary");
-  const { summary, baselineSummary, amortizationSchedule, effectiveAnnualCost, savings, today } =
-    analysis;
+  const { summary, baselineSummary, amortizationSchedule, effectiveAnnualCost, savings } = analysis;
   const { money, ratio, difference, installmentsDifference } = useFigureFormat(currency);
   const compare = Boolean(savings);
-  // REQ-021: with inflation, totals are also shown in today's pesos, right under the figure they convert
-  const inTodayPesos = (amount: Decimal | undefined) =>
-    amount && !compare ? [t("todayPesos", { amount: money(amount) })] : [];
   const isConstantPrincipal = input.system === "constantPrincipal";
   const lastInstallment = amortizationSchedule.at(-1)?.installment;
   const lowered = compare ? lowerInstallment(analysis, input) : undefined;
@@ -122,14 +55,12 @@ export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
       current: money(summary.totalInterest),
       baseline: money(baselineSummary.totalInterest),
       difference: difference(summary.totalInterest, baselineSummary.totalInterest, "interestSaved"),
-      details: inTodayPesos(today?.current.totalInterest),
     },
     {
       label: t("totalPaid"),
       current: money(summary.totalPaid),
       baseline: money(baselineSummary.totalPaid),
       difference: difference(summary.totalPaid, baselineSummary.totalPaid, "paidLess"),
-      details: inTodayPesos(today?.current.totalPaid),
     },
     {
       label: t("costPerPeso"),

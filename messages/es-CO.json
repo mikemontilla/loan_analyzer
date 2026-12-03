@@ -95,7 +95,6 @@
       "effectiveAnnualCostHint": "Lo que de verdad te cuesta el crédito al año, sumando intereses, gastos mensuales y costos iniciales.",
       "effectiveAnnualCostUnavailableHint": "No se puede calcular con estos datos, por ejemplo cuando los costos iniciales igualan o superan el monto.",
       "totalMonthlyExpenses": "Total de gastos mensuales",
-      "todayPesos": "Equivale a {amount} en pesos de hoy.",
       "installmentsCount": "Número de cuotas",
       "lowerInstallment": "Desde la cuota {period}: {amount}"
     },
@@ -130,6 +129,11 @@
       "amountMore": "{amount} más",
       "installmentsLess": "{count, plural, one {# cuota menos} other {# cuotas menos}}",
       "installmentsMore": "{count, plural, one {# cuota más} other {# cuotas más}}"
+    },
+    "today": {
+      "title": "En pesos de hoy",
+      "intro": "Cada pago descontado con una inflación esperada de {rate} E.A., para ver cuánto pesa en dinero de hoy.",
+      "totalPaidNote": "Es menos que tu ahorro en intereses porque, al abonar, pagas capital antes, y un peso pagado antes pesa más en pesos de hoy que uno pagado al final."
     }
   },
   "errors": {

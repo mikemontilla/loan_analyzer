@@ -1,7 +1,6 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { addPayment, type PaymentInput } from "@/test/extraPayments";
-import { figure } from "@/test/figures";
 import { CASE_1, fillLoan, startSimulation, type ConfigInput } from "@/test/simulatorHelpers";
 
 async function case1With(payments: PaymentInput[], config: ConfigInput = {}) {
@@ -62,14 +61,6 @@ describe("SavingsBanner", () => {
   it("REQ-021: with inflation, the saving is also shown in today's pesos", async () => {
     await case1With([{ amount: "10000000", startPeriod: "12" }], { inflation: "5" });
     expect(text(await banner())).toContain("En pesos de hoy, ese ahorro equivale a $ 41.000.171.");
-  });
-
-  it("REQ-021: with inflation, total interest and total paid are also shown in today's pesos", async () => {
-    const user = await startSimulation({ inflation: "5" });
-    await fillLoan(user, CASE_1);
-    await figure("Total pagado");
-    expect(screen.getByText("Equivale a $ 128.938.331 en pesos de hoy.")).toBeInTheDocument();
-    expect(screen.getByText("Equivale a $ 181.090.821 en pesos de hoy.")).toBeInTheDocument();
   });
 
   it("REQ-021: without inflation there is no today's-pesos line", async () => {

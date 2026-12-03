@@ -1,6 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Decimal, type CurrencyCode } from "@/lib/finance";
+import { formatMoney } from "@/lib/format/format";
+
+const COST_PER_PESO_DIGITS = 2;
 
 export interface Difference {
   text: string;
@@ -88,5 +92,66 @@ export function ComparisonFigure({
         ))}
       </dd>
     </div>
+  );
+}
+
+type Format = (amount: Decimal) => string;
+type Saving = "interestSaved" | "paidLess" | "amountLess";
+
+/** Money formats and difference texts shared by the nominal and the today's-pesos cards. */
+export function useFigureFormat(currency: CurrencyCode) {
+  const t = useTranslations("results.comparison");
+  const money: Format = (amount) => formatMoney(amount, currency);
+  const ratio: Format = (amount) =>
+    formatMoney(amount, currency, { fractionDigits: COST_PER_PESO_DIGITS });
+  /** Baseline minus current; nothing when it rounds to zero on display. */
+  const difference = (
+    current: Decimal,
+    baseline: Decimal,
+    saving: Saving,
+    format: Format = money,
+  ): Difference | undefined => {
+    const gap = baseline.minus(current);
+    if (format(gap.abs()) === format(new Decimal(0))) return undefined;
+    return gap.greaterThan(0)
+      ? { text: t(saving, { amount: format(gap) }), tone: "saving" }
+      : { text: t("amountMore", { amount: format(gap.abs()) }), tone: "neutral" };
+  };
+  const installmentsDifference = (current: number, baseline: number): Difference | undefined => {
+    if (current === baseline) return undefined;
+    return current < baseline
+      ? { text: t("installmentsLess", { count: baseline - current }), tone: "saving" }
+      : { text: t("installmentsMore", { count: current - baseline }), tone: "neutral" };
+  };
+  return { money, ratio, difference, installmentsDifference };
+}
+
+export interface FigureEntry {
+  label: string;
+  current: string;
+  baseline: string;
+  difference?: Difference;
+  details?: string[];
+}
+
+/** One card per figure: a single value, or both scenarios when there are extra payments. */
+export function renderFigure(entry: FigureEntry, compare: boolean, size: "large" | "small") {
+  return compare ? (
+    <ComparisonFigure
+      key={entry.label}
+      label={entry.label}
+      withExtra={entry.current}
+      withoutExtra={entry.baseline}
+      difference={entry.difference}
+      details={entry.details}
+    />
+  ) : (
+    <Figure
+      key={entry.label}
+      size={size}
+      label={entry.label}
+      value={entry.current}
+      details={entry.details}
+    />
   );
 }
