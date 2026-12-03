@@ -49,10 +49,10 @@ La app analiza siempre el ciclo de vida completo del crédito, desde el desembol
 
 | ID | Requerimiento | Prioridad |
 | --- | --- | --- |
-| REQ-018 | Calcular la tabla de amortización y mostrar cuota, total de intereses, total de gastos mensuales y total pagado. | Debe |
-| REQ-019 | Con abonos, mostrar el ahorro en intereses y los meses ahorrados frente al escenario sin abonos. | Debe |
+| REQ-018 | Calcular la tabla de amortización y mostrar cuota, total de intereses, total de gastos mensuales, total pagado y número de cuotas. | Debe |
+| REQ-019 | Con abonos, mostrar el ahorro en intereses y los meses ahorrados frente al escenario sin abonos, con cada cifra en una tarjeta que compare ambos escenarios. | Debe |
 | REQ-020 | Mostrar el costo efectivo anual (TIR de los flujos, incluyendo gastos mensuales y costos iniciales). | Debería |
-| REQ-021 | Con la inflación activada, mostrar también los totales y ahorros en pesos de hoy. | Debe |
+| REQ-021 | Con la inflación activada, mostrar también los totales y ahorros en pesos de hoy, en una sección propia con tarjetas comparables a las nominales. | Debe |
 | REQ-022 | Mostrar la gráfica de composición de la cuota en el tiempo (interés, capital, gastos mensuales). | Debe |
 | REQ-023 | Mostrar la gráfica del saldo de la deuda con y sin abonos. | Debe |
 | REQ-024 | Mostrar la gráfica de cuánto ahorra un abono según la cuota en que se haga. | Debería |
