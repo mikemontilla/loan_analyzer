@@ -1,41 +1,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import type { RateType } from "@/lib/finance";
-import type { LoanFormValues } from "@/lib/validation/formValues";
-import type { FieldErrors } from "@/lib/validation/schema";
 import { AdvancedOptions } from "./AdvancedOptions";
-import type { LoanSectionProps, LoanTextField } from "./fieldErrors";
+import type { LoanSectionProps } from "./fieldErrors";
 import { MoneyInput } from "./MoneyInput";
 import { SelectField } from "./SelectField";
 import { TextField } from "./TextField";
 
 const RATE_TYPES: RateType[] = ["effectiveAnnual", "monthly", "nominalAnnualMonthly"];
 
-interface LoanFormProps {
-  values: LoanFormValues;
-  onChange: (values: LoanFormValues) => void;
-  errors: FieldErrors;
-}
-
 // REQ-005/006/008: basic loan data
-export function LoanForm({ values, onChange, errors }: LoanFormProps) {
+export function LoanForm(section: LoanSectionProps) {
   const t = useTranslations("loan");
-  const tRoot = useTranslations();
-  const [visited, setVisited] = useState<ReadonlySet<LoanTextField>>(new Set());
-
-  const update = (patch: Partial<LoanFormValues>) => onChange({ ...values, ...patch });
-  const markVisited = (field: LoanTextField) =>
-    setVisited((current) => new Set(current).add(field));
-  // REQ-030: an empty field is only flagged once the user has left it, not while the form is new
-  const errorText = (field: LoanTextField) => {
-    const key = errors[field];
-    if (!key || (values[field] === "" && !visited.has(field))) return undefined;
-    return tRoot(key);
-  };
-  const errorAt = (path: string) => (errors[path] ? tRoot(errors[path]) : undefined);
-  const section: LoanSectionProps = { values, update, errorText, markVisited, errorAt };
+  const { values, update, errorText, markVisited } = section;
 
   return (
     <div className="flex flex-col gap-5">

@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SimulationConfigStep } from "@/components/config/SimulationConfigStep";
+import { ExtraPaymentsEditor } from "@/components/extraPayments/ExtraPaymentsEditor";
+import { useLoanSection } from "@/components/form/fieldErrors";
 import { LoanForm } from "@/components/form/LoanForm";
 import { ResultsPanel } from "@/components/results/ResultsPanel";
 import { useLoanAnalysis } from "@/hooks/useLoanAnalysis";
@@ -40,6 +42,7 @@ export function Simulator() {
   const configResult = useMemo(() => validateSimulationConfig(configValues), [configValues]);
   const config = configResult.success ? configResult.data : null;
   const { analysis, input, errors, isUpdating } = useLoanAnalysis(loanValues, config);
+  const loanSection = useLoanSection(loanValues, setLoanValues, errors);
 
   if (step === "config" || !config) {
     return (
@@ -67,7 +70,16 @@ export function Simulator() {
         >
           {t("loanTitle")}
         </h2>
-        <LoanForm values={loanValues} onChange={setLoanValues} errors={errors} />
+        <LoanForm {...loanSection} />
+      </section>
+      <section
+        aria-labelledby="extra-payments-title"
+        className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+      >
+        <h2 id="extra-payments-title" className="text-xl font-semibold text-slate-900">
+          {t("extraPaymentsTitle")}
+        </h2>
+        <ExtraPaymentsEditor {...loanSection} />
       </section>
       <ResultsPanel analysis={analysis} input={input} config={config} isUpdating={isUpdating} />
     </div>

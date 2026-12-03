@@ -29,7 +29,8 @@
     "inflationOn": "Inflación esperada: {rate} E.A.",
     "inflationOff": "Sin inflación",
     "usuryOn": "Tasa de usura: {rate} E.A.",
-    "usuryOff": "Sin tasa de usura"
+    "usuryOff": "Sin tasa de usura",
+    "extraPaymentsTitle": "Abonos extraordinarios"
   },
   "loan": {
     "principalLabel": "Monto del crédito",
@@ -121,5 +122,31 @@
     "extraEndBeforeStart": "La cuota final no puede ser anterior a la cuota de inicio.",
     "extraEndAfterTerm": "La cuota final no puede superar el plazo.",
     "inflationRequired": "Escribe la inflación esperada o desactiva la inflación."
+  },
+  "extraPayments": {
+    "intro": "Pagos adicionales a la cuota que van completos a capital. Puedes simular uno solo o varios, únicos o recurrentes.",
+    "empty": "Aún no tienes abonos. Agrega uno para ver cuánto ahorras en intereses y en meses.",
+    "add": "Agregar abono",
+    "rowLegend": "Abono {number}",
+    "remove": "Eliminar abono {number}",
+    "removeShort": "Eliminar",
+    "amountLabel": "Monto del abono",
+    "frequencyLabel": "Frecuencia",
+    "frequencies": {
+      "once": "Una sola vez",
+      "monthly": "Cada mes",
+      "annual": "Cada año"
+    },
+    "startOnceLabel": "Después de la cuota",
+    "startRecurringLabel": "Desde la cuota",
+    "startHint": "El abono se hace justo después de pagar esa cuota. 0 significa al desembolso.",
+    "endLabel": "Hasta la cuota",
+    "endHint": "Opcional. Si lo dejas vacío, el abono sigue hasta terminar el crédito.",
+    "modeLabel": "Al abonar",
+    "modes": {
+      "reduceTerm": "Reducir el plazo",
+      "reduceInstallment": "Reducir la cuota"
+    },
+    "principalNote": "Pide por escrito a tu banco que el abono vaya a capital y si debe reducir el plazo o la cuota. Si no lo haces, algunos bancos lo aplican a cuotas futuras y no ahorras intereses."
   }
 }
