@@ -3,22 +3,12 @@
 import { useTranslations } from "next-intl";
 import type { CurrencyCode, Decimal, LoanAnalysis, LoanInput } from "@/lib/finance";
 import { formatMoney } from "@/lib/format/format";
+import { lowerInstallment } from "./lowerInstallment";
 
 interface SavingsBannerProps {
   analysis: LoanAnalysis;
   input: LoanInput;
   currency: CurrencyCode;
-}
-
-/** Installment right after the first payment that lowers it, when the user chose to reduce the installment. */
-function lowerInstallment(analysis: LoanAnalysis, input: LoanInput) {
-  const periods = input.extraPayments
-    .filter((payment) => payment.mode === "reduceInstallment")
-    .map((payment) => payment.startPeriod);
-  if (periods.length === 0) return undefined;
-  const next = Math.min(...periods) + 1;
-  const row = analysis.amortizationSchedule.find((candidate) => candidate.period === next);
-  return row && { period: next, installment: row.installment };
 }
 
 // REQ-019: what the extra payments are worth; REQ-021: also in today's pesos

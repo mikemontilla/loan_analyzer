@@ -1,10 +1,31 @@
 import { screen, within } from "@testing-library/react";
 
-/** Text of the result figure whose term (`<dt>`) is `label`, with spaces normalized. */
-export async function figure(label: string): Promise<string | undefined> {
-  const term = await screen.findByText(label, { selector: "dt" });
-  const card = term.parentElement;
-  if (!card) throw new Error(`No figure for ${label}`);
-  // Intl separates the currency symbol with a non-breaking space
-  return within(card).getByRole("definition").textContent?.replace(/\s/g, " ");
+type Scope = ReturnType<typeof within>;
+
+// Intl separates the currency symbol with a non-breaking space
+const normalized = (text: string | null | undefined) => text?.replace(/\s/g, " ");
+
+async function card(label: string, scope: Scope) {
+  const term = await scope.findByText(label, { selector: "dt" });
+  const element = term.parentElement;
+  if (!element) throw new Error(`No figure for ${label}`);
+  return element;
+}
+
+/** Text of the single-value result figure whose term (`<dt>`) is `label`. */
+export async function figure(label: string, scope: Scope = screen): Promise<string | undefined> {
+  const element = await card(label, scope);
+  return normalized(within(element).getByRole("definition").textContent);
+}
+
+/** Values of a figure that compares the loan with and without extra payments, plus its notes. */
+export async function comparison(label: string, scope: Scope = screen) {
+  const element = await card(label, scope);
+  const value = (term: string) =>
+    normalized(within(element).getByText(term, { selector: "dt" }).nextElementSibling?.textContent);
+  return {
+    withExtra: value("Con abonos"),
+    withoutExtra: value("Sin abonos"),
+    notes: [...element.querySelectorAll("p")].map((note) => normalized(note.textContent)),
+  };
 }
