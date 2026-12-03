@@ -25,7 +25,8 @@ export async function addPayment(user: User, payment: PaymentInput) {
   await user.click(addPaymentButton());
   const row = paymentRow(paymentRows().length);
   await user.type(row.getByLabelText("Monto del abono"), payment.amount);
-  if (payment.frequency) await user.selectOptions(row.getByLabelText("Frecuencia"), payment.frequency);
+  if (payment.frequency)
+    await user.selectOptions(row.getByLabelText("Frecuencia"), payment.frequency);
   const start = row.getByLabelText(/^(Después de la cuota|Desde la cuota)$/);
   await user.clear(start);
   await user.type(start, payment.startPeriod);
