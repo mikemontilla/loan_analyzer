@@ -11,15 +11,17 @@ describe("summarizeSchedule", () => {
     expectWithinOnePeso(summary.firstInstallment, 1_184_038);
     expectWithinOnePeso(summary.totalInterest, 184_169_079);
     expectWithinOnePeso(summary.totalPaid, 284_169_079);
-    expect(summary.totalInsuranceAndCharges.isZero()).toBe(true);
+    expect(summary.totalMonthlyExpenses.isZero()).toBe(true);
     expect(summary.lastPeriod).toBe(240);
     expect(summary.costPerPesoBorrowed.toDecimalPlaces(2).toString()).toBe("2.84");
   });
 
-  it("REQ-018: insurance, charges, extra payments and upfront costs are part of the total paid", () => {
+  it("REQ-018: monthly expenses, extra payments and upfront costs are part of the total paid", () => {
     const input = case1Input({
-      lifeInsurance: { kind: "fixedAmount", value: new Decimal(30_000), base: "balance" },
-      otherMonthlyCharges: new Decimal(10_000),
+      monthlyExpenses: [
+        { id: "life", kind: "fixedAmount", value: new Decimal(30_000) },
+        { id: "fee", kind: "fixedAmount", value: new Decimal(10_000) },
+      ],
       upfrontCosts: new Decimal(2_000_000),
       extraPayments: [
         {
@@ -34,9 +36,7 @@ describe("summarizeSchedule", () => {
     const rows = buildAmortizationSchedule(input);
     const summary = summarizeSchedule(input, rows);
     const monthly = rows.reduce((t, r) => t.plus(r.totalPayment), new Decimal(0));
-    expect(summary.totalInsuranceAndCharges.equals(new Decimal(40_000).times(rows.length))).toBe(
-      true,
-    );
+    expect(summary.totalMonthlyExpenses.equals(new Decimal(40_000).times(rows.length))).toBe(true);
     expect(summary.totalExtraPayments.toString()).toBe("10000000");
     expect(summary.totalPaid.equals(monthly.plus(10_000_000).plus(2_000_000))).toBe(true);
     expect(summary.firstTotalPayment.equals(rows[0].installment.plus(40_000))).toBe(true);
@@ -50,10 +50,10 @@ describe("effectiveAnnualCost", () => {
     expect(cost.minus("0.14").abs().lessThan("1e-6")).toBe(true);
   });
 
-  it("REQ-020: upfront costs and insurance raise it above the loan rate", () => {
+  it("REQ-020: upfront costs and monthly expenses raise it above the loan rate", () => {
     const input = case1Input({
       upfrontCosts: new Decimal(2_000_000),
-      lifeInsurance: { kind: "monthlyRate", value: new Decimal("0.0005"), base: "balance" },
+      monthlyExpenses: [{ id: "life", kind: "balanceRate", value: new Decimal("0.0005") }],
     });
     expect(effectiveAnnualCost(input, buildAmortizationSchedule(input))!.greaterThan("0.15")).toBe(
       true,

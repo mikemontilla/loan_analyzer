@@ -49,44 +49,50 @@ describe("buildAmortizationSchedule — base schedule", () => {
     expect(rows.at(-1)!.closingBalance.isZero()).toBe(true);
   });
 
-  it("REQ-010: life insurance on the initial amount is constant and costs more than on the balance", () => {
+  it("REQ-010: a % expense on the initial amount is constant and costs more than on the balance", () => {
     const onBalance = buildAmortizationSchedule(
       case1Input({
-        lifeInsurance: { kind: "monthlyRate", value: new Decimal("0.0005"), base: "balance" },
+        monthlyExpenses: [{ id: "life", kind: "balanceRate", value: new Decimal("0.0005") }],
       }),
     );
     const onPrincipal = buildAmortizationSchedule(
       case1Input({
-        lifeInsurance: { kind: "monthlyRate", value: new Decimal("0.0005"), base: "principal" },
+        monthlyExpenses: [{ id: "life", kind: "principalRate", value: new Decimal("0.0005") }],
       }),
     );
-    expect(onBalance[0].lifeInsurance.toString()).toBe("50000");
-    expect(onBalance[1].lifeInsurance.lessThan(onBalance[0].lifeInsurance)).toBe(true);
-    expect(onPrincipal.every((r) => r.lifeInsurance.toString() === "50000")).toBe(true);
+    expect(onBalance[0].monthlyExpenses.toString()).toBe("50000");
+    expect(onBalance[1].monthlyExpenses.lessThan(onBalance[0].monthlyExpenses)).toBe(true);
+    expect(onPrincipal.every((r) => r.monthlyExpenses.toString() === "50000")).toBe(true);
     expect(
-      sum(onPrincipal, (r) => r.lifeInsurance).greaterThan(sum(onBalance, (r) => r.lifeInsurance)),
+      sum(onPrincipal, (r) => r.monthlyExpenses).greaterThan(
+        sum(onBalance, (r) => r.monthlyExpenses),
+      ),
     ).toBe(true);
   });
 
-  it("REQ-010: fixed-amount life insurance is the same every month", () => {
+  it("REQ-010: a fixed monthly expense is the same every month", () => {
     const rows = buildAmortizationSchedule(
       case1Input({
-        lifeInsurance: { kind: "fixedAmount", value: new Decimal(30_000), base: "balance" },
+        monthlyExpenses: [{ id: "fee", kind: "fixedAmount", value: new Decimal(30_000) }],
       }),
     );
-    expect(rows.every((r) => r.lifeInsurance.toString() === "30000")).toBe(true);
+    expect(rows.every((r) => r.monthlyExpenses.toString() === "30000")).toBe(true);
   });
 
-  it("REQ-011: other monthly charges are added to the total payment", () => {
+  it("REQ-010: several monthly expenses add up and are part of the total payment", () => {
     const rows = buildAmortizationSchedule(
       case1Input({
-        otherMonthlyCharges: new Decimal(15_000),
-        lifeInsurance: { kind: "fixedAmount", value: new Decimal(30_000), base: "balance" },
+        monthlyExpenses: [
+          { id: "life", kind: "balanceRate", value: new Decimal("0.0005") },
+          { id: "fire", kind: "principalRate", value: new Decimal("0.0001") },
+          { id: "fee", kind: "fixedAmount", value: new Decimal(15_000) },
+        ],
       }),
     );
     const first = rows[0];
-    expect(first.otherCharges.toString()).toBe("15000");
-    expect(first.totalPayment.equals(first.installment.plus(45_000))).toBe(true);
+    // 50.000 on the balance + 10.000 on the principal + 15.000 fixed
+    expect(first.monthlyExpenses.toString()).toBe("75000");
+    expect(first.totalPayment.equals(first.installment.plus(75_000))).toBe(true);
   });
 
   it("assigns calendar months from firstPaymentMonth, rolling December into January", () => {

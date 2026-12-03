@@ -9,7 +9,7 @@ export interface LoanSummary {
   /** First installment plus insurance and charges, without extra payments */
   firstTotalPayment: Decimal;
   totalInterest: Decimal;
-  totalInsuranceAndCharges: Decimal;
+  totalMonthlyExpenses: Decimal;
   totalExtraPayments: Decimal;
   totalUnappliedExtraPayments: Decimal;
   /** Monthly payments + extra payments + upfront costs */
@@ -43,11 +43,9 @@ export function summarizeSchedule(input: LoanInput, rows: ScheduleRow[]): LoanSu
 
   return {
     firstInstallment: first?.installment ?? ZERO,
-    firstTotalPayment: first
-      ? first.installment.plus(first.lifeInsurance).plus(first.otherCharges)
-      : ZERO,
+    firstTotalPayment: first ? first.installment.plus(first.monthlyExpenses) : ZERO,
     totalInterest: sum(rows, (r) => r.interest),
-    totalInsuranceAndCharges: sum(rows, (r) => r.lifeInsurance.plus(r.otherCharges)),
+    totalMonthlyExpenses: sum(rows, (r) => r.monthlyExpenses),
     totalExtraPayments,
     totalUnappliedExtraPayments: sum(rows, (r) => r.extraPaymentUnapplied),
     totalPaid,

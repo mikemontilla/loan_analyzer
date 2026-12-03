@@ -17,10 +17,15 @@ export interface RateEquivalents {
   nominalAnnualRate: Decimal;
 }
 
-export interface LifeInsurance {
-  kind: "monthlyRate" | "fixedAmount";
+/** How a monthly expense is charged: a monthly rate on the balance or on the principal, or a fixed amount */
+export type MonthlyExpenseKind = "balanceRate" | "principalRate" | "fixedAmount";
+
+/** A cost charged every month on top of the installment: life insurance, handling fee, fire insurance */
+export interface MonthlyExpense {
+  id: string;
+  kind: MonthlyExpenseKind;
+  /** Monthly rate as a decimal (0.0005) for rate kinds, or an amount for fixedAmount */
   value: Decimal;
-  base: "balance" | "principal";
 }
 
 export interface ExtraPayment {
@@ -48,8 +53,7 @@ export interface LoanInput {
   rate: InterestRate;
   termMonths: number;
   system: AmortizationSystem;
-  lifeInsurance: LifeInsurance;
-  otherMonthlyCharges: Decimal;
+  monthlyExpenses: MonthlyExpense[];
   upfrontCosts: Decimal;
   currentLoan?: CurrentLoan;
   extraPayments: ExtraPayment[];
@@ -70,13 +74,13 @@ export interface ScheduleRow {
   openingBalance: Decimal;
   interest: Decimal;
   principalPaid: Decimal;
-  lifeInsurance: Decimal;
-  otherCharges: Decimal;
+  /** Sum of all monthly expenses charged this month */
+  monthlyExpenses: Decimal;
   /** interest + principalPaid */
   installment: Decimal;
   extraPayment: Decimal;
   extraPaymentUnapplied: Decimal;
-  /** installment + lifeInsurance + otherCharges + extraPayment */
+  /** installment + monthlyExpenses + extraPayment */
   totalPayment: Decimal;
   closingBalance: Decimal;
 }

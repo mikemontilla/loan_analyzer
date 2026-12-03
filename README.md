@@ -1,7 +1,8 @@
 # Loan Analyzer
 
-Educational web app that shows how much a loan really costs (installment, total interest, insurance and
-charges, effective annual cost) and how extra payments change interest and term. Colombian Spanish UI,
+Educational web app that shows how much a loan really costs over its whole life (installment, total
+interest, monthly expenses such as life insurance, effective annual cost) and how extra payments change
+interest and term. Colombian Spanish UI,
 amounts in COP. All calculations run in the browser; no financial data is sent to a server.
 
 Specs: [`docs/specs/especificaciones.md`](docs/specs/especificaciones.md) and

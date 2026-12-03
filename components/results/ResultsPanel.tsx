@@ -32,7 +32,7 @@ export function ResultsPanel({ analysis, input, config, isUpdating }: ResultsPan
               usuryRate={config.usuryRate}
             />
           )}
-          <SummaryCards analysis={analysis} currency={config.currency} />
+          <SummaryCards analysis={analysis} input={input} currency={config.currency} />
           <RateEquivalences rates={analysis.rates} rateType={input.rate.type} />
         </div>
       ) : (

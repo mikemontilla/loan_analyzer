@@ -23,10 +23,12 @@ function planAmount(ctx: ScheduleContext, balance: Decimal, paidPeriods: number)
     : balance.div(remaining);
 }
 
-function lifeInsuranceFor(input: LoanInput, balance: Decimal): Decimal {
-  const { kind, value, base } = input.lifeInsurance;
-  if (kind === "fixedAmount") return new Decimal(value);
-  return (base === "principal" ? input.principal : balance).times(value);
+// REQ-010: each expense is a fixed amount or a monthly rate on the balance or the initial principal
+function monthlyExpensesFor(input: LoanInput, balance: Decimal): Decimal {
+  return input.monthlyExpenses.reduce((total, { kind, value }) => {
+    if (kind === "fixedAmount") return total.plus(value);
+    return total.plus((kind === "principalRate" ? input.principal : balance).times(value));
+  }, new Decimal(0));
 }
 
 function scheduledPrincipal(
@@ -59,8 +61,7 @@ function buildRow(
   const interest = openingBalance.times(ctx.monthlyRate);
   const principalPaid = scheduledPrincipal(ctx, plan, interest, openingBalance, period);
   const installment = interest.plus(principalPaid);
-  const lifeInsurance = lifeInsuranceFor(input, openingBalance);
-  const otherCharges = new Decimal(input.otherMonthlyCharges);
+  const monthlyExpenses = monthlyExpensesFor(input, openingBalance);
   const afterInstallment = openingBalance.minus(principalPaid);
   const { applied, unapplied } = applyExtra(afterInstallment, ctx.extras.get(period));
   const { year, month } = monthOfPeriod(input.firstPaymentMonth, ctx.startPeriod + 1, period);
@@ -72,12 +73,11 @@ function buildRow(
     openingBalance,
     interest,
     principalPaid,
-    lifeInsurance,
-    otherCharges,
+    monthlyExpenses,
     installment,
     extraPayment: applied,
     extraPaymentUnapplied: unapplied,
-    totalPayment: installment.plus(lifeInsurance).plus(otherCharges).plus(applied),
+    totalPayment: installment.plus(monthlyExpenses).plus(applied),
     closingBalance: afterInstallment.minus(applied),
   };
 }

@@ -2,6 +2,8 @@
 
 Cada requerimiento empieza con "La aplicación debe…". Prioridad: Debe = imprescindible en v1; Debería = importante en v1; Podría = si hay tiempo. El detalle de fórmulas y escenarios está en la pestaña de especificación.
 
+Los requerimientos eliminados conservan su ID, marcado como eliminado, para no romper la trazabilidad con las pruebas.
+
 ## Funcionales
 
 ### Configuración
@@ -22,16 +24,18 @@ Cada requerimiento empieza con "La aplicación debe…". Prioridad: Debe = impre
 | REQ-007 | Mostrar la tasa ingresada en sus tres equivalencias (E.A., M.V., N.A.M.V.). | Debe |
 | REQ-008 | Permitir ingresar el plazo en meses, entre 1 y 360. | Debe |
 | REQ-009 | Permitir elegir el sistema de amortización: cuota fija (francesa) o abono constante a capital. | Debe |
-| REQ-010 | Permitir ingresar el seguro de vida como % mensual o valor fijo, y elegir si se calcula sobre el saldo o sobre el monto inicial. | Debería |
-| REQ-011 | Permitir ingresar otros cargos mensuales fijos (cuota de manejo, seguro de incendio). | Debería |
+| REQ-010 | Permitir registrar los gastos mensuales en una lista editable que empieza con el seguro de vida. Cada gasto tiene nombre y tipo: % mensual del saldo, % mensual del monto inicial o valor fijo mensual. Se pueden agregar, editar y eliminar gastos. | Debería |
+| REQ-011 | *Eliminado: los otros cargos mensuales (cuota de manejo, seguro de incendio) son gastos de la lista de REQ-010.* | — |
 | REQ-012 | Permitir ingresar costos iniciales (estudio de crédito, avalúo, notaría). | Debería |
 
 ### Crédito en curso
 
+La app analiza siempre el ciclo de vida completo del crédito, desde el desembolso. Simular un crédito en curso queda fuera de alcance (ver la especificación); el motor de cálculo conserva esa capacidad para la app de compra de cartera.
+
 | ID | Requerimiento | Prioridad |
 | --- | --- | --- |
-| REQ-013 | Permitir indicar en qué cuota va el crédito. | Debe |
-| REQ-014 | Permitir ingresar el saldo actual o elegir "No lo sé, calcúlalo"; un saldo calculado se muestra como estimado, con aviso. | Debe |
+| REQ-013 | *Eliminado: indicar en qué cuota va el crédito.* | — |
+| REQ-014 | *Eliminado: ingresar el saldo actual o calcularlo como estimado.* | — |
 
 ### Abonos extraordinarios
 
@@ -45,11 +49,11 @@ Cada requerimiento empieza con "La aplicación debe…". Prioridad: Debe = impre
 
 | ID | Requerimiento | Prioridad |
 | --- | --- | --- |
-| REQ-018 | Calcular la tabla de amortización y mostrar cuota, total de intereses, total de seguros y cargos, y total pagado. | Debe |
+| REQ-018 | Calcular la tabla de amortización y mostrar cuota, total de intereses, total de gastos mensuales y total pagado. | Debe |
 | REQ-019 | Con abonos, mostrar el ahorro en intereses y los meses ahorrados frente al escenario sin abonos. | Debe |
-| REQ-020 | Mostrar el costo efectivo anual (TIR de los flujos, incluyendo seguros, cargos y costos iniciales). | Debería |
+| REQ-020 | Mostrar el costo efectivo anual (TIR de los flujos, incluyendo gastos mensuales y costos iniciales). | Debería |
 | REQ-021 | Con la inflación activada, mostrar también los totales y ahorros en pesos de hoy. | Debe |
-| REQ-022 | Mostrar la gráfica de composición de la cuota en el tiempo (interés, capital, seguros). | Debe |
+| REQ-022 | Mostrar la gráfica de composición de la cuota en el tiempo (interés, capital, gastos mensuales). | Debe |
 | REQ-023 | Mostrar la gráfica del saldo de la deuda con y sin abonos. | Debe |
 | REQ-024 | Mostrar la gráfica de cuánto ahorra un abono según la cuota en que se haga. | Debería |
 | REQ-025 | Con la inflación activada, mostrar la gráfica de total pagado nominal vs. pesos de hoy. | Podría |

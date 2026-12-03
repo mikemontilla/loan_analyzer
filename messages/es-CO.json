@@ -43,17 +43,57 @@
       "nominalAnnualMonthly": "N.A.M.V. (nominal anual mes vencido)"
     },
     "termLabel": "Plazo (meses)",
-    "termHint": "Entre 1 y 360 meses."
+    "termHint": "Entre 1 y 360 meses.",
+    "advanced": {
+      "title": "Opciones avanzadas",
+      "systemLabel": "Sistema de amortización",
+      "systems": {
+        "fixedInstallment": "Cuota fija (francesa)",
+        "constantPrincipal": "Abono constante a capital"
+      },
+      "upfrontCostsLabel": "Costos iniciales",
+      "upfrontCostsHint": "Estudio de crédito, avalúo, notaría. Se suman al total pagado y al costo efectivo anual."
+    },
+    "expenses": {
+      "title": "Gastos mensuales",
+      "intro": "Lo que pagas cada mes además de la cuota: seguro de vida, cuota de manejo, seguro de incendio.",
+      "lifeInsuranceName": "Seguro de vida",
+      "nameLabel": "Nombre",
+      "kindLabel": "Tipo",
+      "kinds": {
+        "balanceRate": "% del saldo",
+        "principalRate": "% del monto inicial",
+        "fixedAmount": "Valor fijo"
+      },
+      "valueHeader": "Valor",
+      "rateValueLabel": "Valor (% mensual)",
+      "amountValueLabel": "Valor mensual ($)",
+      "rowLegend": "Gasto {number}: {name}",
+      "unnamed": "gasto {number}",
+      "remove": "Eliminar {name}",
+      "removeShort": "Eliminar",
+      "add": "Agregar gasto mensual",
+      "empty": "No tienes gastos mensuales. Agrega uno si tu crédito los cobra.",
+      "baseNote": "Un porcentaje sobre el saldo baja a medida que pagas; sobre el monto inicial se mantiene igual durante todo el crédito y en total cuesta bastante más. Escribe el porcentaje mensual: 0,05 significa 0,05 % al mes."
+    }
   },
   "results": {
     "title": "Resultados",
     "empty": "Completa el monto, la tasa y el plazo para ver los resultados.",
     "summary": {
       "installment": "Cuota mensual",
-      "installmentWithCharges": "Con seguros y cargos: {amount}",
+      "installmentWithExpenses": "Con gastos mensuales: {amount}",
       "totalInterest": "Total de intereses",
       "totalPaid": "Total pagado",
-      "costPerPeso": "Por cada $1 prestado pagas"
+      "costPerPeso": "Por cada $1 prestado pagas",
+      "firstInstallment": "Primera cuota",
+      "decreasingInstallment": "Baja cada mes hasta {amount} en la última cuota.",
+      "effectiveAnnualCost": "Costo efectivo anual (CEA)",
+      "effectiveAnnualCostValue": "{rate} E.A.",
+      "effectiveAnnualCostUnavailable": "No disponible",
+      "effectiveAnnualCostHint": "Lo que de verdad te cuesta el crédito al año, sumando intereses, gastos mensuales y costos iniciales.",
+      "effectiveAnnualCostUnavailableHint": "No se puede calcular con estos datos, por ejemplo cuando los costos iniciales igualan o superan el monto.",
+      "totalMonthlyExpenses": "Total de gastos mensuales"
     },
     "rates": {
       "title": "Tu tasa en sus tres equivalencias",
@@ -77,8 +117,7 @@
     "mustBeNonNegative": "No puede ser negativo.",
     "mustBeInteger": "Debe ser un número entero, sin decimales.",
     "termRange": "El plazo debe estar entre 1 y 360 meses.",
-    "currentPeriodRange": "La cuota actual debe ser menor que el plazo.",
-    "extraStartRange": "La cuota del abono debe estar entre la cuota actual y el plazo.",
+    "extraStartRange": "La cuota del abono debe estar entre 0 y el plazo.",
     "extraEndBeforeStart": "La cuota final no puede ser anterior a la cuota de inicio.",
     "extraEndAfterTerm": "La cuota final no puede superar el plazo.",
     "inflationRequired": "Escribe la inflación esperada o desactiva la inflación."

@@ -8,7 +8,7 @@ import { ResultsPanel } from "@/components/results/ResultsPanel";
 import { useLoanAnalysis } from "@/hooks/useLoanAnalysis";
 import {
   DEFAULT_CONFIG_FORM_VALUES,
-  DEFAULT_LOAN_FORM_VALUES,
+  createDefaultLoanFormValues,
   type LoanFormValues,
   type SimulationConfigFormValues,
 } from "@/lib/validation/formValues";
@@ -19,12 +19,15 @@ type Step = "config" | "simulate";
 
 export function Simulator() {
   const t = useTranslations("simulator");
+  const tLoan = useTranslations("loan.expenses");
   const [step, setStep] = useState<Step>("config");
   const [configValues, setConfigValues] = useState<SimulationConfigFormValues>(
     DEFAULT_CONFIG_FORM_VALUES,
   );
   // Lives here, not in the form, so the loan data survives a visit to the configuration step
-  const [loanValues, setLoanValues] = useState<LoanFormValues>(DEFAULT_LOAN_FORM_VALUES);
+  const [loanValues, setLoanValues] = useState<LoanFormValues>(() =>
+    createDefaultLoanFormValues(tLoan("lifeInsuranceName")),
+  );
   const headingRef = useRef<HTMLHeadingElement>(null);
   const hasMounted = useRef(false);
 

@@ -12,6 +12,7 @@ interface SelectFieldProps<T extends string> {
   options: SelectOption<T>[];
   onChange: (value: T) => void;
   className?: string;
+  labelClassName?: string;
 }
 
 export function SelectField<T extends string>({
@@ -21,10 +22,11 @@ export function SelectField<T extends string>({
   options,
   onChange,
   className = "",
+  labelClassName = "",
 }: SelectFieldProps<T>) {
   return (
     <div className={`flex flex-col gap-1 ${className}`}>
-      <label htmlFor={id} className="text-sm font-medium text-slate-800">
+      <label htmlFor={id} className={`text-sm font-medium text-slate-800 ${labelClassName}`}>
         {label}
       </label>
       <select

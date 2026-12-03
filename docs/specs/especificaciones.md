@@ -8,16 +8,16 @@ Lista de requerimientos numerados: Requerimientos
 
 ## Resumen y casos de uso
 
-**Pregunta:** "Me ofrecen este crédito a esta tasa y este plazo: ¿cuánto voy a pagar en total, y cómo cambia si hago abonos?" Para cualquier persona que va a tomar o ya tiene un crédito de consumo, vehículo o vivienda en pesos.
+**Pregunta:** "Me ofrecen este crédito a esta tasa y este plazo: ¿cuánto voy a pagar en total, y cómo cambia si hago abonos?" Para cualquier persona que va a tomar un crédito de consumo, vehículo o vivienda en pesos, o que quiere entender el ciclo completo de uno que ya tiene. La app analiza siempre el crédito completo, desde el desembolso hasta la última cuota.
 
-1. **Antes de firmar.** Ana recibe una oferta de $100.000.000 al 14% E.A. a 240 meses. Quiere ver la cuota, el total de intereses y el costo real con seguros.
+1. **Antes de firmar.** Ana recibe una oferta de $100.000.000 al 14% E.A. a 240 meses. Quiere ver la cuota, el total de intereses y el costo real con el seguro de vida y los demás gastos mensuales.
 2. **Comparar plazos.** El mismo crédito a 120, 180 y 240 meses: cuánto sube la cuota y cuánto bajan los intereses.
 3. **Abono único.** Recibe una prima de $10.000.000. ¿Cuánto ahorra si la abona ahora o dentro de 5 años? ¿Reduce plazo o cuota?
 4. **Abonos recurrentes pequeños.** ¿Vale la pena abonar $200.000 cada mes, o $2.400.000 una vez al año?
 
 ## Datos de entrada y supuestos editables
 
-Modo básico pide solo los tres primeros campos; el resto vive en "Opciones avanzadas" con valores por defecto.
+Modo básico pide solo los tres primeros campos; el resto vive en "Opciones avanzadas" con valores por defecto. Dentro de "Opciones avanzadas", los gastos mensuales van en su propia sección, separada por una línea tenue: una tabla con una fila editable por gasto (nombre, tipo y valor se cambian en la misma fila, que también tiene un botón para eliminarla) y un botón "Agregar gasto mensual", que añade una fila en blanco de tipo valor fijo. Los otros cargos mensuales (cuota de manejo, seguro de incendio) se registran como gastos de esta lista.
 
 | Campo | Tipo / unidad | Por defecto | Validación |
 | --- | --- | --- | --- |
@@ -25,11 +25,8 @@ Modo básico pide solo los tres primeros campos; el resto vive en "Opciones avan
 | Tasa de interés | % + tipo: E.A., M.V. o N.A.M.V. | E.A. | > 0; aviso si supera la tasa de usura (solo si está configurada) |
 | Plazo | meses | — | 1 a 360 |
 | Sistema de amortización | cuota fija (francesa) o abono constante a capital | cuota fija | — |
-| Seguro de vida | % mensual sobre saldo, o valor fijo | 0 | ≥ 0 |
-| Otros cargos mensuales | COP fijo (cuota de manejo, seguro de incendio) | 0 | ≥ 0 |
 | Costos iniciales | COP (estudio de crédito, avalúo, notaría) | 0 | ≥ 0 |
-| Cuota actual (crédito en curso) | número de cuota | 0 | < plazo |
-| Saldo actual (crédito en curso) | moneda configurada; el usuario lo escribe o marca "No lo sé, calcúlalo" | ingresado por el usuario | > 0. Si se calcula, se usa la tabla teórica hasta la cuota actual y se avisa que puede diferir del extracto (pagos adelantados, ajustes del banco) |
+| Gastos mensuales | lista editable; cada gasto tiene nombre, tipo (% mensual del saldo, % mensual del monto inicial o valor fijo mensual) y valor | una fila "Seguro de vida", % del saldo, vacía | valor ≥ 0; un valor vacío cuenta como 0; la lista puede quedar vacía |
 | Abonos extraordinarios | lista: cuota de inicio, monto, frecuencia (único, mensual, anual), cuota final, modalidad | ninguno | Ver escenarios borde |
 | Modalidad del abono | reducir plazo o reducir cuota | reducir plazo | — |
 
@@ -60,7 +57,7 @@ Desde N.A.M.V.: i = NA / 12. Desde M.V.: se usa directo. La app siempre muestra 
 C = S \cdot \frac{i}{1 - (1 + i)^{-n}}
 ```
 
-**3. Cada mes k:** interés = saldo × i; abono a capital = cuota − interés; seguro de vida = saldo × tasa del seguro; pago total = cuota + seguro + otros cargos.
+**3. Cada mes k:** interés = saldo × i; abono a capital = cuota − interés; gastos mensuales = suma de cada gasto (saldo × tasa, monto inicial × tasa, o el valor fijo); pago total = cuota + gastos mensuales.
 
 **4. Abono constante a capital.** Capital = monto / n, cuota decreciente. No hay otros sistemas en la v1.
 
@@ -72,7 +69,7 @@ C = S \cdot \frac{i}{1 - (1 + i)^{-n}}
 
 **6. Indicadores.**
 
-- Total de intereses, total de seguros y cargos, total pagado.
+- Total de intereses, total de gastos mensuales, total pagado.
 - Costo efectivo anual: TIR mensual de los flujos (monto recibido menos costos iniciales; pagos totales) convertida a E.A.
 - Total pagado en pesos de hoy (solo con inflación activada): cada pago descontado por la inflación esperada.
 - Ahorro por abono: intereses sin abonos menos intereses con abonos, en pesos nominales (y en pesos de hoy si la inflación está activada), más los meses ahorrados.
@@ -81,16 +78,16 @@ C = S \cdot \frac{i}{1 - (1 + i)^{-n}}
 
 Arriba, cuatro cifras grandes; debajo, las gráficas; al final, la tabla completa. Los resultados se actualizan al cambiar cualquier dato.
 
-**Cifras principales:** cuota mensual (con y sin seguros), total de intereses, total pagado, y "por cada $1 prestado pagas $X". Con abonos, cada cifra muestra también el ahorro frente al escenario sin abonos.
+**Cifras principales:** cuota mensual (con y sin gastos mensuales), total de intereses, total pagado, y "por cada $1 prestado pagas $X". Debajo, en tamaño menor: total de gastos mensuales y costo efectivo anual. Con abonos, cada cifra muestra también el ahorro frente al escenario sin abonos.
 
 **Gráficas:**
 
-1. **Composición de la cuota en el tiempo.** Barras apiladas por mes (o por año en créditos largos): interés vs. capital vs. seguros. Muestra que al inicio casi todo es interés.
+1. **Composición de la cuota en el tiempo.** Barras apiladas por mes (o por año en créditos largos): interés vs. capital vs. gastos mensuales. Muestra que al inicio casi todo es interés.
 2. **Saldo de la deuda.** Línea del saldo sin abonos y con abonos, con marcas en cada abono.
 3. **Cuánto ahorra un abono según cuándo lo haga.** Para el monto del abono elegido, línea del ahorro en intereses si se hiciera en la cuota 1, 2, … n. Con inflación activada, una segunda línea en pesos de hoy.
 4. **Nominal vs. pesos de hoy.** Solo con inflación activada. Total pagado en pesos nominales vs. ajustado por inflación, para que se vea cuánto "pesan" de verdad las cuotas futuras.
 
-**Tabla de amortización:** cuota, fecha, saldo inicial, interés, capital, seguros, abono extra, pago total, saldo final. Exportable a CSV y Excel.
+**Tabla de amortización:** cuota, fecha, saldo inicial, interés, capital, gastos mensuales, abono extra, pago total, saldo final. Exportable a CSV y Excel.
 
 **Compartir:** todos los datos en la URL para enviar el escenario o volver a él.
 
@@ -110,12 +107,13 @@ Estos son los casos que más suelen fallar o confundir; cada uno necesita un com
 | Abono recurrente que sigue después de cancelar | Se detiene al llegar a saldo 0 |
 | Abono en la cuota 0 (al desembolso) | Se trata como menor monto prestado |
 | Varios abonos en el mismo mes | Se suman |
-| Saldo actual ingresado distinto del calculado | Usar el del usuario; explicar que la diferencia puede venir de abonos o cambios de tasa pasados |
-| El usuario no sabe su saldo y elige calcularlo | Calcular con monto, tasa, plazo y cuota actual; mostrar el saldo como "estimado" e invitar a corregirlo con el extracto |
 | Inflación activada pero sin valor | No dejar iniciar la simulación hasta que se escriba el valor o se desactive |
 | Tasa de usura no configurada | No se muestra alerta ni se valida contra usura |
 | El banco aplica el abono a cuotas futuras en vez de a capital | Nota educativa: pedir por escrito que vaya a capital |
-| Seguro calculado sobre monto inicial vs. sobre saldo | Ofrecer las dos opciones; cambia mucho el costo total |
+| Gasto en % sobre el monto inicial vs. sobre el saldo | Ofrecer los dos tipos; cambia mucho el costo total |
+| Cambiar un gasto de % a valor fijo (o al revés) | Se borra el valor, para que un porcentaje no se lea como pesos |
+| Gasto sin nombre o con valor vacío | Es válido: el valor cuenta como 0 y la fila se identifica por su número |
+| Todos los gastos eliminados | Es válido: el crédito no tiene gastos mensuales |
 
 ## Preguntas educativas sobre abonos
 
@@ -168,14 +166,14 @@ El código se escribe en inglés y se explica solo donde no es obvio; el dinero 
 | Abono extraordinario | `extraPayment` |
 | Reducir plazo / reducir cuota | `reduceTerm` / `reduceInstallment` |
 | Tasa E.A. / M.V. / N.A.M.V. | `effectiveAnnualRate` / `monthlyRate` / `nominalAnnualRate` |
-| Seguro de vida | `lifeInsurance` |
+| Gasto mensual (seguro de vida, cuota de manejo…) | `monthlyExpense` |
 | Tasa de usura | `usuryRate` |
 | Tabla de amortización | `amortizationSchedule` |
 
 **Comentarios**
 
 - Solo en cálculos u operaciones no obvias, en una línea, explicando por qué y no qué. Ejemplo: `// Last installment absorbs rounding so balance ends at exactly 0`.
-- Cuando una fórmula viene de esta spec o de un requerimiento, citarlo: `// REQ-014`.
+- Cuando una fórmula viene de esta spec o de un requerimiento, citarlo: `// REQ-018`.
 - Sin código comentado ni comentarios que repitan el código.
 
 **Cálculos**
@@ -199,6 +197,7 @@ El código se escribe en inglés y se explica solo donde no es obvio; el dinero 
 
 **Para versiones futuras:**
 
+- Simular un crédito en curso desde la cuota actual y su saldo real. El motor de cálculo ya lo soporta (`currentLoan`) para la app de compra de cartera; esta app analiza siempre el crédito completo.
 - Créditos en UVR (el saldo sube con la inflación) y tasa variable (IBR + puntos).
 - Periodos de gracia, cuotas semestrales o con prima en junio y diciembre.
 - Fechas reales y días exactos entre pagos.
