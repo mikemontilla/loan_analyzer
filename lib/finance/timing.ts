@@ -18,7 +18,7 @@ function interestTotals(input: LoanInput, inflation: Decimal | undefined) {
   const rows = buildAmortizationSchedule(input);
   return {
     nominal: totalInterest(rows),
-    today: inflation ? presentValueTotals(input, rows, inflation).totalInterestToday : undefined,
+    today: inflation ? presentValueTotals(input, rows, inflation).totalInterest : undefined,
   };
 }
 

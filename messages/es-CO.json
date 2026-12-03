@@ -29,7 +29,8 @@
     "inflationOn": "Inflación esperada: {rate} E.A.",
     "inflationOff": "Sin inflación",
     "usuryOn": "Tasa de usura: {rate} E.A.",
-    "usuryOff": "Sin tasa de usura"
+    "usuryOff": "Sin tasa de usura",
+    "extraPaymentsTitle": "Abonos extraordinarios"
   },
   "loan": {
     "principalLabel": "Monto del crédito",
@@ -93,7 +94,9 @@
       "effectiveAnnualCostUnavailable": "No disponible",
       "effectiveAnnualCostHint": "Lo que de verdad te cuesta el crédito al año, sumando intereses, gastos mensuales y costos iniciales.",
       "effectiveAnnualCostUnavailableHint": "No se puede calcular con estos datos, por ejemplo cuando los costos iniciales igualan o superan el monto.",
-      "totalMonthlyExpenses": "Total de gastos mensuales"
+      "totalMonthlyExpenses": "Total de gastos mensuales",
+      "installmentsCount": "Número de cuotas",
+      "lowerInstallment": "Desde la cuota {period}: {amount}"
     },
     "rates": {
       "title": "Tu tasa en sus tres equivalencias",
@@ -108,6 +111,29 @@
     "usury": {
       "title": "Tu tasa supera la tasa de usura",
       "body": "La tasa de tu crédito ({rate} E.A.) supera la tasa de usura que configuraste ({usuryRate} E.A.). Los resultados se calculan igual; verifica estas condiciones con tu entidad."
+    },
+    "savings": {
+      "title": "Lo que ganas con tus abonos",
+      "earlier": "Con tus abonos ahorras {saved} en intereses y terminas el crédito en la cuota {period}, {months, plural, one {# mes antes} other {# meses antes}}.",
+      "onTime": "Con tus abonos ahorras {saved} en intereses y terminas el crédito en la cuota {period}, en el plazo original.",
+      "lowerInstallment": "Desde la cuota {period}, tu cuota baja a {amount}.",
+      "today": "En pesos de hoy, ese ahorro equivale a {amount}.",
+      "unapplied": "{amount} de tus abonos no se aplicaron porque el crédito ya estaba pagado."
+    },
+    "comparison": {
+      "withExtra": "Con abonos",
+      "withoutExtra": "Sin abonos",
+      "interestSaved": "Ahorras {amount}",
+      "paidLess": "Pagas {amount} menos",
+      "amountLess": "{amount} menos",
+      "amountMore": "{amount} más",
+      "installmentsLess": "{count, plural, one {# cuota menos} other {# cuotas menos}}",
+      "installmentsMore": "{count, plural, one {# cuota más} other {# cuotas más}}"
+    },
+    "today": {
+      "title": "En pesos de hoy",
+      "intro": "Cada pago descontado con una inflación esperada de {rate} E.A., para ver cuánto pesa en dinero de hoy.",
+      "totalPaidNote": "Es menos que tu ahorro en intereses porque, al abonar, pagas capital antes, y un peso pagado antes pesa más en pesos de hoy que uno pagado al final."
     }
   },
   "errors": {
@@ -121,5 +147,31 @@
     "extraEndBeforeStart": "La cuota final no puede ser anterior a la cuota de inicio.",
     "extraEndAfterTerm": "La cuota final no puede superar el plazo.",
     "inflationRequired": "Escribe la inflación esperada o desactiva la inflación."
+  },
+  "extraPayments": {
+    "intro": "Pagos adicionales a la cuota que van completos a capital. Puedes simular uno solo o varios, únicos o recurrentes.",
+    "empty": "Aún no tienes abonos. Agrega uno para ver cuánto ahorras en intereses y en meses.",
+    "add": "Agregar abono",
+    "rowLegend": "Abono {number}",
+    "remove": "Eliminar abono {number}",
+    "removeShort": "Eliminar",
+    "amountLabel": "Monto del abono",
+    "frequencyLabel": "Frecuencia",
+    "frequencies": {
+      "once": "Una sola vez",
+      "monthly": "Cada mes",
+      "annual": "Cada año"
+    },
+    "startOnceLabel": "Después de la cuota",
+    "startRecurringLabel": "Desde la cuota",
+    "startHint": "El abono se hace justo después de pagar esa cuota. 0 significa al desembolso.",
+    "endLabel": "Hasta la cuota",
+    "endHint": "Opcional. Si lo dejas vacío, el abono sigue hasta terminar el crédito.",
+    "modeLabel": "Al abonar",
+    "modes": {
+      "reduceTerm": "Reducir el plazo",
+      "reduceInstallment": "Reducir la cuota"
+    },
+    "principalNote": "Pide por escrito a tu banco que el abono vaya a capital y si debe reducir el plazo o la cuota. Si no lo haces, algunos bancos lo aplican a cuotas futuras y no ahorras intereses."
   }
 }

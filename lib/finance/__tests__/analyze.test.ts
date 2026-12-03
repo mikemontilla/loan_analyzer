@@ -31,19 +31,18 @@ describe("analyzeLoan", () => {
     expect(analysis.savings!.interestSavedToday).toBeUndefined();
   });
 
-  it("REQ-021: with inflation enabled, adds today's-pesos totals and savings", () => {
+  it("REQ-021 case 2 + 5% inflation: today's pesos for both scenarios", () => {
     const analysis = analyzeLoan(case1Input({ extraPayments: [case2Extra] }), {
       currency: "COP",
       inflationEnabled: true,
       expectedInflation: new Decimal("0.05"),
     });
-    expect(analysis.today!.totalPaidToday.lessThan(analysis.summary.totalPaid)).toBe(true);
-    expect(analysis.today!.baselineTotalPaidToday.greaterThan(analysis.today!.totalPaidToday)).toBe(
-      true,
-    );
-    expect(analysis.savings!.interestSavedToday!.lessThan(analysis.savings!.interestSaved)).toBe(
-      true,
-    );
+    const { current, baseline } = analysis.today!;
+    expectWithinOnePeso(current.totalInterest, 87_938_160);
+    expectWithinOnePeso(current.totalPaid, 155_305_335);
+    expectWithinOnePeso(baseline.totalInterest, 128_938_331);
+    expectWithinOnePeso(baseline.totalPaid, 181_090_821);
+    expectWithinOnePeso(analysis.savings!.interestSavedToday!, 41_000_171);
   });
 
   it("REQ-003: flags a rate above the configured usury rate without blocking the calculation", () => {

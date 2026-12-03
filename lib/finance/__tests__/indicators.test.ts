@@ -84,14 +84,30 @@ describe("presentValueTotals", () => {
 
   it("REQ-021: with 0% inflation, today's pesos equal nominal pesos", () => {
     const today = presentValueTotals(input, rows, new Decimal(0));
-    expect(today.totalPaidToday.minus(summary.totalPaid).abs().lessThan("1e-6")).toBe(true);
-    expect(today.totalInterestToday.minus(summary.totalInterest).abs().lessThan("1e-6")).toBe(true);
+    expect(today.totalPaid.minus(summary.totalPaid).abs().lessThan("1e-6")).toBe(true);
+    expect(today.totalInterest.minus(summary.totalInterest).abs().lessThan("1e-6")).toBe(true);
+  });
+
+  it("REQ-021: with 0% inflation, monthly expenses and cost per peso in today's pesos equal nominal ones", () => {
+    const withExpenses = case1Input({
+      monthlyExpenses: [{ id: "x", kind: "fixedAmount", value: new Decimal(15_000) }],
+    });
+    const expenseRows = buildAmortizationSchedule(withExpenses);
+    const nominal = summarizeSchedule(withExpenses, expenseRows);
+    const today = presentValueTotals(withExpenses, expenseRows, new Decimal(0));
+    expect(
+      today.totalMonthlyExpenses.minus(nominal.totalMonthlyExpenses).abs().lessThan("1e-6"),
+    ).toBe(true);
+    expect(
+      today.costPerPesoBorrowed.minus(nominal.costPerPesoBorrowed).abs().lessThan("1e-12"),
+    ).toBe(true);
   });
 
   it("REQ-021: with 5% inflation, today's pesos are lower than nominal pesos", () => {
     const today = presentValueTotals(input, rows, new Decimal("0.05"));
-    expect(today.totalPaidToday.lessThan(summary.totalPaid)).toBe(true);
-    expect(today.totalInterestToday.lessThan(summary.totalInterest)).toBe(true);
+    expect(today.totalPaid.lessThan(summary.totalPaid)).toBe(true);
+    expect(today.totalInterest.lessThan(summary.totalInterest)).toBe(true);
+    expect(today.costPerPesoBorrowed.equals(today.totalPaid.div(100_000_000))).toBe(true);
   });
 
   it("REQ-021: a payment one month away is discounted by one monthly inflation step", () => {
@@ -99,8 +115,8 @@ describe("presentValueTotals", () => {
     const [row] = buildAmortizationSchedule(oneMonth);
     const today = presentValueTotals(oneMonth, [row], new Decimal("0.05"));
     const monthlyFactor = new Decimal("1.05").pow(new Decimal(1).div(12));
-    expect(
-      today.totalPaidToday.minus(row.totalPayment.div(monthlyFactor)).abs().lessThan("1e-9"),
-    ).toBe(true);
+    expect(today.totalPaid.minus(row.totalPayment.div(monthlyFactor)).abs().lessThan("1e-9")).toBe(
+      true,
+    );
   });
 });

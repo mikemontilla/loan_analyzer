@@ -143,6 +143,14 @@ describe("validateLoanForm — valid input", () => {
     ]);
   });
 
+  it("REQ-015: a payment whose amount is still empty is left out instead of blocking the results", () => {
+    const input = inputOf({
+      ...case1,
+      extraPayments: [extra({ id: "draft", amount: "" }), extra({ id: "ok" })],
+    });
+    expect(input.extraPayments.map((payment) => payment.id)).toEqual(["ok"]);
+  });
+
   it("REQ-015: an extra payment at installment 0 is allowed", () => {
     expect(
       inputOf({ ...case1, extraPayments: [extra({ startPeriod: "0" })] }).extraPayments[0]

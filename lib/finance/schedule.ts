@@ -46,7 +46,8 @@ function scheduledPrincipal(
 
 /** Spec 5: extra payments go 100% to principal; any surplus over the balance is not applied. */
 function applyExtra(balance: Decimal, extra: PeriodExtraPayment | undefined) {
-  if (!extra) return { applied: ZERO, unapplied: ZERO };
+  // Spec edge case: a recurring payment simply stops once the installment has paid off the loan
+  if (!extra || balance.isZero()) return { applied: ZERO, unapplied: ZERO };
   const applied = Decimal.min(extra.amount, balance);
   return { applied, unapplied: extra.amount.minus(applied) };
 }

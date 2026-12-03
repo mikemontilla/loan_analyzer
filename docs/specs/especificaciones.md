@@ -78,7 +78,10 @@ C = S \cdot \frac{i}{1 - (1 + i)^{-n}}
 
 Arriba, cuatro cifras grandes; debajo, las gráficas; al final, la tabla completa. Los resultados se actualizan al cambiar cualquier dato.
 
-**Cifras principales:** cuota mensual (con y sin gastos mensuales), total de intereses, total pagado, y "por cada $1 prestado pagas $X". Debajo, en tamaño menor: total de gastos mensuales y costo efectivo anual. Con abonos, cada cifra muestra también el ahorro frente al escenario sin abonos.
+**Cifras principales:** cuota mensual (con y sin gastos mensuales), total de intereses, total pagado, y "por cada $1 prestado pagas $X". Debajo, en tamaño menor: número de cuotas, total de gastos mensuales y costo efectivo anual.
+
+- **Con abonos:** cada cifra (salvo el CEA) es una tarjeta que muestra "Con abonos" y "Sin abonos" juntos y, si difieren, la diferencia: "Ahorras $X", "Pagas $X menos", "N cuotas menos" o "$X menos". Con "reducir cuota", la tarjeta de la cuota indica la nueva cuota y desde qué cuota rige. Nada de la comparación va en líneas de texto sueltas, para no confundir qué valor es cuál.
+- **Con inflación activada:** una sección aparte, "En pesos de hoy", repite total de intereses, total pagado, por cada $1 y total de gastos mensuales con el mismo formato de tarjeta. Si hay abonos, también compara ambos escenarios. Bajo el ahorro en total pagado se explica por qué es menor que el ahorro en intereses: al abonar se paga capital antes, y un peso pagado antes pesa más en pesos de hoy.
 
 **Gráficas:**
 

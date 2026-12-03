@@ -1,10 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { CurrencyCode, Decimal, LoanAnalysis, LoanInput } from "@/lib/finance";
-import { formatMoney, formatPercent } from "@/lib/format/format";
-
-const COST_PER_PESO_DIGITS = 2;
+import type { CurrencyCode, LoanAnalysis, LoanInput } from "@/lib/finance";
+import { formatPercent } from "@/lib/format/format";
+import { Figure, renderFigure, useFigureFormat, type FigureEntry } from "./Figure";
+import { lowerInstallment } from "./lowerInstallment";
 
 interface SummaryCardsProps {
   analysis: LoanAnalysis;
@@ -12,40 +12,15 @@ interface SummaryCardsProps {
   currency: CurrencyCode;
 }
 
-interface FigureProps {
-  label: string;
-  value: string;
-  details?: string[];
-  size?: "large" | "small";
-}
-
-function Figure({ label, value, details = [], size = "large" }: FigureProps) {
-  return (
-    <div className="flex flex-col rounded-lg border border-slate-200 bg-slate-50 p-4">
-      <dt className="text-sm font-medium text-slate-700">{label}</dt>
-      <dd
-        className={`mt-1 font-semibold break-words text-slate-900 ${
-          size === "large" ? "text-2xl" : "text-xl"
-        }`}
-      >
-        {value}
-      </dd>
-      {details.map((detail) => (
-        <p key={detail} className="mt-1 text-sm text-slate-700">
-          {detail}
-        </p>
-      ))}
-    </div>
-  );
-}
-
-// REQ-018: headline figures; REQ-020: effective annual cost
+// REQ-018: headline figures; REQ-019: compared with not paying extra; REQ-020: effective annual cost
 export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
   const t = useTranslations("results.summary");
-  const { summary, amortizationSchedule, effectiveAnnualCost } = analysis;
-  const money = (amount: Decimal) => formatMoney(amount, currency);
+  const { summary, baselineSummary, amortizationSchedule, effectiveAnnualCost, savings } = analysis;
+  const { money, ratio, difference, installmentsDifference } = useFigureFormat(currency);
+  const compare = Boolean(savings);
   const isConstantPrincipal = input.system === "constantPrincipal";
   const lastInstallment = amortizationSchedule.at(-1)?.installment;
+  const lowered = compare ? lowerInstallment(analysis, input) : undefined;
 
   const installmentDetails: string[] = [];
   if (!summary.firstTotalPayment.equals(summary.firstInstallment)) {
@@ -57,44 +32,98 @@ export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
   if (isConstantPrincipal && lastInstallment) {
     installmentDetails.push(t("decreasingInstallment", { amount: money(lastInstallment) }));
   }
+  if (lowered) {
+    installmentDetails.push(
+      t("lowerInstallment", { period: lowered.period, amount: money(lowered.installment) }),
+    );
+  }
 
-  return (
+  const headline: FigureEntry[] = [
+    {
+      label: isConstantPrincipal ? t("firstInstallment") : t("installment"),
+      current: money(summary.firstInstallment),
+      baseline: money(baselineSummary.firstInstallment),
+      difference: difference(
+        summary.firstInstallment,
+        baselineSummary.firstInstallment,
+        "amountLess",
+      ),
+      details: installmentDetails,
+    },
+    {
+      label: t("totalInterest"),
+      current: money(summary.totalInterest),
+      baseline: money(baselineSummary.totalInterest),
+      difference: difference(summary.totalInterest, baselineSummary.totalInterest, "interestSaved"),
+    },
+    {
+      label: t("totalPaid"),
+      current: money(summary.totalPaid),
+      baseline: money(baselineSummary.totalPaid),
+      difference: difference(summary.totalPaid, baselineSummary.totalPaid, "paidLess"),
+    },
+    {
+      label: t("costPerPeso"),
+      current: ratio(summary.costPerPesoBorrowed),
+      baseline: ratio(baselineSummary.costPerPesoBorrowed),
+      difference: difference(
+        summary.costPerPesoBorrowed,
+        baselineSummary.costPerPesoBorrowed,
+        "amountLess",
+        ratio,
+      ),
+    },
+  ];
+  const secondary: FigureEntry[] = [
+    {
+      label: t("installmentsCount"),
+      current: String(summary.lastPeriod),
+      baseline: String(baselineSummary.lastPeriod),
+      difference: installmentsDifference(summary.lastPeriod, baselineSummary.lastPeriod),
+    },
+    {
+      label: t("totalMonthlyExpenses"),
+      current: money(summary.totalMonthlyExpenses),
+      baseline: money(baselineSummary.totalMonthlyExpenses),
+      difference: difference(
+        summary.totalMonthlyExpenses,
+        baselineSummary.totalMonthlyExpenses,
+        "amountLess",
+      ),
+    },
+  ];
+
+  const effectiveAnnualCostFigure = (
+    <Figure
+      size="small"
+      label={t("effectiveAnnualCost")}
+      value={
+        effectiveAnnualCost
+          ? t("effectiveAnnualCostValue", { rate: formatPercent(effectiveAnnualCost) })
+          : t("effectiveAnnualCostUnavailable")
+      }
+      details={[
+        effectiveAnnualCost
+          ? t("effectiveAnnualCostHint")
+          : t("effectiveAnnualCostUnavailableHint"),
+      ]}
+    />
+  );
+
+  // Comparison cards need more width than single values: three columns instead of four
+  return compare ? (
+    <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {[...headline, ...secondary].map((entry) => renderFigure(entry, true, "large"))}
+      {effectiveAnnualCostFigure}
+    </dl>
+  ) : (
     <div className="flex flex-col gap-3">
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Figure
-          label={isConstantPrincipal ? t("firstInstallment") : t("installment")}
-          value={money(summary.firstInstallment)}
-          details={installmentDetails}
-        />
-        <Figure label={t("totalInterest")} value={money(summary.totalInterest)} />
-        <Figure label={t("totalPaid")} value={money(summary.totalPaid)} />
-        <Figure
-          label={t("costPerPeso")}
-          value={formatMoney(summary.costPerPesoBorrowed, currency, {
-            fractionDigits: COST_PER_PESO_DIGITS,
-          })}
-        />
+      <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {headline.map((entry) => renderFigure(entry, false, "large"))}
       </dl>
-      <dl className="grid gap-3 sm:grid-cols-2">
-        <Figure
-          size="small"
-          label={t("totalMonthlyExpenses")}
-          value={money(summary.totalMonthlyExpenses)}
-        />
-        <Figure
-          size="small"
-          label={t("effectiveAnnualCost")}
-          value={
-            effectiveAnnualCost
-              ? t("effectiveAnnualCostValue", { rate: formatPercent(effectiveAnnualCost) })
-              : t("effectiveAnnualCostUnavailable")
-          }
-          details={[
-            effectiveAnnualCost
-              ? t("effectiveAnnualCostHint")
-              : t("effectiveAnnualCostUnavailableHint"),
-          ]}
-        />
+      <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {secondary.map((entry) => renderFigure(entry, false, "small"))}
+        {effectiveAnnualCostFigure}
       </dl>
     </div>
   );

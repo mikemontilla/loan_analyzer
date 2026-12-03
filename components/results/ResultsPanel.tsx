@@ -3,7 +3,9 @@
 import { useTranslations } from "next-intl";
 import type { LoanAnalysis, LoanInput, SimulationConfig } from "@/lib/finance";
 import { RateEquivalences } from "./RateEquivalences";
+import { SavingsBanner } from "./SavingsBanner";
 import { SummaryCards } from "./SummaryCards";
+import { TodayPesosCards } from "./TodayPesosCards";
 import { UsuryAlert } from "./UsuryAlert";
 
 interface ResultsPanelProps {
@@ -32,7 +34,16 @@ export function ResultsPanel({ analysis, input, config, isUpdating }: ResultsPan
               usuryRate={config.usuryRate}
             />
           )}
+          <SavingsBanner analysis={analysis} input={input} currency={config.currency} />
           <SummaryCards analysis={analysis} input={input} currency={config.currency} />
+          {analysis.today && config.expectedInflation && (
+            <TodayPesosCards
+              today={analysis.today}
+              inflation={config.expectedInflation}
+              compare={Boolean(analysis.savings)}
+              currency={config.currency}
+            />
+          )}
           <RateEquivalences rates={analysis.rates} rateType={input.rate.type} />
         </div>
       ) : (

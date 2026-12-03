@@ -126,6 +126,15 @@ describe("buildAmortizationSchedule — extra payments", () => {
     expect(applied.lessThan(100_000_000)).toBe(true);
   });
 
+  it("REQ-015 case 5: a recurring payment due when the installment already paid off the loan is not reported as unapplied", () => {
+    const { last } = runCase1With([
+      extra({ amount: new Decimal(200_000), frequency: "monthly", startPeriod: 1 }),
+    ]);
+    expect(last.period).toBe(145);
+    expect(last.extraPayment.isZero()).toBe(true);
+    expect(last.extraPaymentUnapplied.isZero()).toBe(true);
+  });
+
   it("REQ-015: a payment at installment 0 is treated as a smaller loan", () => {
     const withInitialExtra = buildAmortizationSchedule(
       case1Input({ extraPayments: [extra({ startPeriod: 0, mode: "reduceInstallment" })] }),

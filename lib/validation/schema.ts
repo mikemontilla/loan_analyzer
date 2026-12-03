@@ -90,7 +90,7 @@ const percent = (value: Decimal) => value.div(PERCENT_SCALE);
 
 const extraPaymentSchema = z.object({
   id: z.string(),
-  amount: requiredDecimal(positive),
+  amount: optionalDecimal(positive),
   frequency: z.enum(["once", "monthly", "annual"]),
   startPeriod: requiredDecimal(wholeNumber, nonNegative),
   endPeriod: z.string(),
@@ -133,7 +133,10 @@ function readExtraPayment(
   index: number,
   termMonths: number,
   ctx: z.RefinementCtx,
-): ExtraPayment | null {
+): ExtraPayment | null | undefined {
+  const { id, amount, frequency, mode } = payment;
+  // A payment still being filled in (no amount yet) is left out rather than blocking the results
+  if (amount === undefined) return undefined;
   const path = (field: string) => ["extraPayments", index, field];
   const startPeriod = payment.startPeriod.toNumber();
   // Installment 0 means right after disbursement, before the first installment
@@ -141,7 +144,6 @@ function readExtraPayment(
     issue(ctx, "errors.extraStartRange", path("startPeriod"));
     return null;
   }
-  const { id, amount, frequency, mode } = payment;
   if (frequency === "once" || payment.endPeriod.trim() === "") {
     return { id, amount, frequency, startPeriod, mode };
   }
@@ -159,6 +161,9 @@ export const loanFormSchema = loanFieldsSchema.transform((form, ctx) => {
     readExtraPayment(payment, index, termMonths, ctx),
   );
   if (extraPayments.some((payment) => payment === null)) return z.NEVER;
+  const completePayments = extraPayments.filter(
+    (payment): payment is ExtraPayment => payment !== undefined && payment !== null,
+  );
 
   return {
     principal: form.principal,
@@ -167,7 +172,7 @@ export const loanFormSchema = loanFieldsSchema.transform((form, ctx) => {
     system: form.system,
     monthlyExpenses: form.monthlyExpenses,
     upfrontCosts: form.upfrontCosts,
-    extraPayments: extraPayments as ExtraPayment[],
+    extraPayments: completePayments,
   };
 });
 
