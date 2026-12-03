@@ -94,7 +94,11 @@
       "effectiveAnnualCostUnavailable": "No disponible",
       "effectiveAnnualCostHint": "Lo que de verdad te cuesta el crédito al año, sumando intereses, gastos mensuales y costos iniciales.",
       "effectiveAnnualCostUnavailableHint": "No se puede calcular con estos datos, por ejemplo cuando los costos iniciales igualan o superan el monto.",
-      "totalMonthlyExpenses": "Total de gastos mensuales"
+      "totalMonthlyExpenses": "Total de gastos mensuales",
+      "withoutExtra": "Sin abonos: {amount}.",
+      "interestSaved": "Ahorras {amount} frente a no abonar.",
+      "totalPaidSaved": "Pagas {amount} menos que sin abonos.",
+      "todayPesos": "En pesos de hoy: {amount}."
     },
     "rates": {
       "title": "Tu tasa en sus tres equivalencias",
@@ -109,6 +113,14 @@
     "usury": {
       "title": "Tu tasa supera la tasa de usura",
       "body": "La tasa de tu crédito ({rate} E.A.) supera la tasa de usura que configuraste ({usuryRate} E.A.). Los resultados se calculan igual; verifica estas condiciones con tu entidad."
+    },
+    "savings": {
+      "title": "Lo que ganas con tus abonos",
+      "earlier": "Con tus abonos ahorras {saved} en intereses y terminas el crédito en la cuota {period}, {months, plural, one {# mes antes} other {# meses antes}}.",
+      "onTime": "Con tus abonos ahorras {saved} en intereses y terminas el crédito en la cuota {period}, en el plazo original.",
+      "lowerInstallment": "Desde la cuota {period}, tu cuota baja a {amount}.",
+      "today": "En pesos de hoy, ese ahorro equivale a {amount}.",
+      "unapplied": "{amount} de tus abonos no se aplicaron porque el crédito ya estaba pagado."
     }
   },
   "errors": {

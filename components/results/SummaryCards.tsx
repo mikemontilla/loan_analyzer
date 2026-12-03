@@ -42,8 +42,18 @@ function Figure({ label, value, details = [], size = "large" }: FigureProps) {
 // REQ-018: headline figures; REQ-020: effective annual cost
 export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
   const t = useTranslations("results.summary");
-  const { summary, amortizationSchedule, effectiveAnnualCost } = analysis;
+  const { summary, baselineSummary, amortizationSchedule, effectiveAnnualCost, savings, today } =
+    analysis;
   const money = (amount: Decimal) => formatMoney(amount, currency);
+  const ratio = (amount: Decimal) =>
+    formatMoney(amount, currency, { fractionDigits: COST_PER_PESO_DIGITS });
+  // REQ-019: with extra payments every figure is compared with not paying extra
+  const withoutExtra = (current: Decimal, baseline: Decimal, format = money) =>
+    savings && !current.equals(baseline) ? [t("withoutExtra", { amount: format(baseline) })] : [];
+  // REQ-021: with inflation, totals are also shown in today's pesos
+  const inTodayPesos = (amount: Decimal | undefined) =>
+    amount ? [t("todayPesos", { amount: money(amount) })] : [];
+  const totalPaidSaved = baselineSummary.totalPaid.minus(summary.totalPaid);
   const isConstantPrincipal = input.system === "constantPrincipal";
   const lastInstallment = amortizationSchedule.at(-1)?.installment;
 
@@ -57,6 +67,9 @@ export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
   if (isConstantPrincipal && lastInstallment) {
     installmentDetails.push(t("decreasingInstallment", { amount: money(lastInstallment) }));
   }
+  installmentDetails.push(
+    ...withoutExtra(summary.firstInstallment, baselineSummary.firstInstallment),
+  );
 
   return (
     <div className="flex flex-col gap-3">
@@ -66,13 +79,32 @@ export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
           value={money(summary.firstInstallment)}
           details={installmentDetails}
         />
-        <Figure label={t("totalInterest")} value={money(summary.totalInterest)} />
-        <Figure label={t("totalPaid")} value={money(summary.totalPaid)} />
+        <Figure
+          label={t("totalInterest")}
+          value={money(summary.totalInterest)}
+          details={[
+            ...(savings ? [t("interestSaved", { amount: money(savings.interestSaved) })] : []),
+            ...inTodayPesos(today?.totalInterestToday),
+          ]}
+        />
+        <Figure
+          label={t("totalPaid")}
+          value={money(summary.totalPaid)}
+          details={[
+            ...(savings && totalPaidSaved.greaterThan(0)
+              ? [t("totalPaidSaved", { amount: money(totalPaidSaved) })]
+              : []),
+            ...inTodayPesos(today?.totalPaidToday),
+          ]}
+        />
         <Figure
           label={t("costPerPeso")}
-          value={formatMoney(summary.costPerPesoBorrowed, currency, {
-            fractionDigits: COST_PER_PESO_DIGITS,
-          })}
+          value={ratio(summary.costPerPesoBorrowed)}
+          details={withoutExtra(
+            summary.costPerPesoBorrowed,
+            baselineSummary.costPerPesoBorrowed,
+            ratio,
+          )}
         />
       </dl>
       <dl className="grid gap-3 sm:grid-cols-2">
@@ -80,6 +112,7 @@ export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
           size="small"
           label={t("totalMonthlyExpenses")}
           value={money(summary.totalMonthlyExpenses)}
+          details={withoutExtra(summary.totalMonthlyExpenses, baselineSummary.totalMonthlyExpenses)}
         />
         <Figure
           size="small"
