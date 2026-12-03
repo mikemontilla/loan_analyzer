@@ -17,7 +17,7 @@ Lista de requerimientos numerados: Requerimientos
 
 ## Datos de entrada y supuestos editables
 
-Modo básico pide solo los tres primeros campos; el resto vive en "Opciones avanzadas" con valores por defecto. Dentro de "Opciones avanzadas", los gastos mensuales van en su propia sección, separada por una línea tenue: una tabla con una fila por gasto (nombre, tipo, valor y botón para eliminarla) y un botón "Agregar gasto mensual". Los otros cargos mensuales (cuota de manejo, seguro de incendio) se registran como gastos de esta lista.
+Modo básico pide solo los tres primeros campos; el resto vive en "Opciones avanzadas" con valores por defecto. Dentro de "Opciones avanzadas", los gastos mensuales van en su propia sección, separada por una línea tenue: una tabla con una fila editable por gasto (nombre, tipo y valor se cambian en la misma fila, que también tiene un botón para eliminarla) y un botón "Agregar gasto mensual", que añade una fila en blanco de tipo valor fijo. Los otros cargos mensuales (cuota de manejo, seguro de incendio) se registran como gastos de esta lista.
 
 | Campo | Tipo / unidad | Por defecto | Validación |
 | --- | --- | --- | --- |
