@@ -98,7 +98,7 @@
       "withoutExtra": "Sin abonos: {amount}.",
       "interestSaved": "Ahorras {amount} frente a no abonar.",
       "totalPaidSaved": "Pagas {amount} menos que sin abonos.",
-      "todayPesos": "En pesos de hoy: {amount}."
+      "todayPesos": "Equivale a {amount} en pesos de hoy."
     },
     "rates": {
       "title": "Tu tasa en sus tres equivalencias",

@@ -77,8 +77,21 @@ describe("SavingsBanner", () => {
     const user = await startSimulation({ inflation: "5" });
     await fillLoan(user, CASE_1);
     await figure("Total pagado");
-    expect(screen.getByText("En pesos de hoy: $ 128.938.331.")).toBeInTheDocument();
-    expect(screen.getByText("En pesos de hoy: $ 181.090.821.")).toBeInTheDocument();
+    expect(screen.getByText("Equivale a $ 128.938.331 en pesos de hoy.")).toBeInTheDocument();
+    expect(screen.getByText("Equivale a $ 181.090.821 en pesos de hoy.")).toBeInTheDocument();
+  });
+
+  it("REQ-021: a figure's today's-pesos value sits right under it, before the comparison with not paying extra", async () => {
+    await case1With([{ amount: "10000000", startPeriod: "12" }], { inflation: "5" });
+    await banner();
+    const card = screen.getByText("Total de intereses", { selector: "dt" }).parentElement!;
+    const lines = [...card.querySelectorAll("p")].map((line) =>
+      line.textContent?.replace(/\s/g, " "),
+    );
+    expect(lines).toEqual([
+      "Equivale a $ 87.938.160 en pesos de hoy.",
+      "Ahorras $ 71.370.801 frente a no abonar.",
+    ]);
   });
 
   it("REQ-021: without inflation there is no today's-pesos line", async () => {

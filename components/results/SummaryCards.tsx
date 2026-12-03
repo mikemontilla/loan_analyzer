@@ -50,7 +50,7 @@ export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
   // REQ-019: with extra payments every figure is compared with not paying extra
   const withoutExtra = (current: Decimal, baseline: Decimal, format = money) =>
     savings && !current.equals(baseline) ? [t("withoutExtra", { amount: format(baseline) })] : [];
-  // REQ-021: with inflation, totals are also shown in today's pesos
+  // REQ-021: with inflation, totals are also shown in today's pesos, right under the figure they convert
   const inTodayPesos = (amount: Decimal | undefined) =>
     amount ? [t("todayPesos", { amount: money(amount) })] : [];
   const totalPaidSaved = baselineSummary.totalPaid.minus(summary.totalPaid);
@@ -83,18 +83,18 @@ export function SummaryCards({ analysis, input, currency }: SummaryCardsProps) {
           label={t("totalInterest")}
           value={money(summary.totalInterest)}
           details={[
-            ...(savings ? [t("interestSaved", { amount: money(savings.interestSaved) })] : []),
             ...inTodayPesos(today?.totalInterestToday),
+            ...(savings ? [t("interestSaved", { amount: money(savings.interestSaved) })] : []),
           ]}
         />
         <Figure
           label={t("totalPaid")}
           value={money(summary.totalPaid)}
           details={[
+            ...inTodayPesos(today?.totalPaidToday),
             ...(savings && totalPaidSaved.greaterThan(0)
               ? [t("totalPaidSaved", { amount: money(totalPaidSaved) })]
               : []),
-            ...inTodayPesos(today?.totalPaidToday),
           ]}
         />
         <Figure
