@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SimulationConfigStep } from "@/components/config/SimulationConfigStep";
 import { ExtraPaymentsEditor } from "@/components/extraPayments/ExtraPaymentsEditor";
+import { LoanCharts } from "@/components/charts/LoanCharts";
 import { useLoanSection } from "@/components/form/fieldErrors";
 import { LoanForm } from "@/components/form/LoanForm";
 import { ResultsPanel } from "@/components/results/ResultsPanel";
@@ -82,6 +83,9 @@ export function Simulator() {
         <ExtraPaymentsEditor {...loanSection} />
       </section>
       <ResultsPanel analysis={analysis} input={input} config={config} isUpdating={isUpdating} />
+      {analysis && input && (
+        <LoanCharts analysis={analysis} input={input} config={config} isUpdating={isUpdating} />
+      )}
     </div>
   );
 }

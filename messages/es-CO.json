@@ -173,5 +173,44 @@
       "reduceInstallment": "Reducir la cuota"
     },
     "principalNote": "Pide por escrito a tu banco que el abono vaya a capital y si debe reducir el plazo o la cuota. Si no lo haces, algunos bancos lo aplican a cuotas futuras y no ahorras intereses."
+  },
+  "charts": {
+    "title": "Cómo se comporta tu crédito",
+    "explainerTitle": "¿Qué significa esto?",
+    "showTable": "Ver como tabla",
+    "hideTable": "Ocultar tabla",
+    "installment": "Cuota {period}",
+    "year": "Año {year}",
+    "composition": {
+      "title": "¿A dónde va tu cuota?",
+      "subtitleYear": "Intereses, capital y gastos mensuales que pagas en cada año del crédito.",
+      "subtitleInstallment": "Intereses, capital y gastos mensuales que pagas en cada cuota.",
+      "interest": "Intereses",
+      "principal": "Capital",
+      "monthlyExpenses": "Gastos mensuales",
+      "yearColumn": "Año",
+      "installmentColumn": "Cuota",
+      "firstInstallment": "En tu primera cuota de {installment}, {interest} ({share}) son intereses y solo {principal} abonan a capital.",
+      "crossover": "Desde la cuota {period} pagas más capital que intereses.",
+      "crossoverFirst": "Desde la primera cuota pagas más capital que intereses.",
+      "why": "Al inicio casi todo es interés porque el interés se calcula sobre el saldo, que es más alto al comienzo. Por eso un abono temprano ahorra más intereses.",
+      "extraPaymentsYear": "Las barras muestran tus cuotas mensuales, sin los abonos extraordinarios; por tus abonos, terminan en el año {year}.",
+      "extraPaymentsInstallment": "Las barras muestran tus cuotas mensuales, sin los abonos extraordinarios; por tus abonos, terminan en la cuota {period}."
+    },
+    "balance": {
+      "title": "Cuánto debes en cada cuota",
+      "subtitle": "Saldo pendiente después de cada cuota.",
+      "balance": "Saldo",
+      "withExtra": "Con abonos",
+      "withoutExtra": "Sin abonos",
+      "installmentColumn": "Cuota",
+      "slowStart": "Al inicio el saldo baja despacio porque casi toda la cuota se va en intereses: después de la cuota {period}, a mitad del plazo, todavía debes {balance} de los {principal} que te prestaron.",
+      "paidOff": "Con tus abonos, el saldo llega a {zero} en la cuota {period} en lugar de la {baselinePeriod}.",
+      "paidOffOnTime": "Con tus abonos, el saldo baja más rápido y la cuota es menor, aunque terminas en la misma cuota {period}.",
+      "modesQuestion": "¿Reducir el plazo o reducir la cuota?",
+      "modes": "Con los mismos abonos, reducir el plazo ahorra {termSaved} en intereses. Reducir la cuota ahorra {installmentSaved} y baja tu cuota a {installment}.",
+      "modesWithoutInstallment": "Con los mismos abonos, reducir el plazo ahorra {termSaved} en intereses y reducir la cuota ahorra {installmentSaved}.",
+      "modesAdvice": "Reducir la cuota te deja más dinero libre cada mes; reducir el plazo ahorra más intereses."
+    }
   }
 }
