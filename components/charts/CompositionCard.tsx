@@ -27,9 +27,10 @@ export function CompositionCard({ analysis, currency }: CompositionCardProps) {
   const keyLabel = (key: number) =>
     byYear ? t("year", { year: key }) : t("installment", { period: key });
 
+  // Interest in the warm hue reads as the cost; principal in blue as what you pay down
   const bars: CompositionBar[] = [
-    { dataKey: "interest", name: tc("interest"), color: CHART_COLORS.series1 },
-    { dataKey: "principal", name: tc("principal"), color: CHART_COLORS.series2 },
+    { dataKey: "interest", name: tc("interest"), color: CHART_COLORS.series2 },
+    { dataKey: "principal", name: tc("principal"), color: CHART_COLORS.series1 },
   ];
   if (analysis.summary.totalMonthlyExpenses.greaterThan(0)) {
     bars.push({
