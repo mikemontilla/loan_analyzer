@@ -46,6 +46,28 @@ export function formatMoney(
   );
 }
 
+/** Short money for chart axes and marks: "$ 184,2 M". */
+export function formatCompactMoney(amount: Decimal, currency: CurrencyCode): string {
+  const { locale } = CURRENCIES[currency];
+  // Intl's compact currency pattern drops the space after "$" only for some magnitudes,
+  // so the prefix comes from the regular money format and the number from a compact one
+  const prefix = formatter(`money:${currency}:0`, locale, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  })
+    .formatToParts(0)
+    .filter((part) => part.type === "currency" || part.type === "literal")
+    .map((part) => part.value)
+    .join("");
+  const compact = formatter(`compact:${locale}`, locale, {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
+  return prefix + compact.format(rounded(amount, 0));
+}
+
 /** Formats a decimal rate (0.14) as a percentage ("14%"). */
 export function formatPercent(rate: Decimal, decimals = 2): string {
   const options = {
