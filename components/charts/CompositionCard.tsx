@@ -90,6 +90,8 @@ export function CompositionCard({ analysis, currency }: CompositionCardProps) {
       explainer={explainer}
     >
       <CompositionChart
+        label={tc("title")}
+        description={t("keyboardHint")}
         series={series}
         bars={bars}
         keyLabel={keyLabel}

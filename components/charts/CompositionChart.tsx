@@ -12,6 +12,9 @@ export interface CompositionBar {
 }
 
 interface CompositionChartProps {
+  /** Accessible name and keyboard hint of the chart's focusable surface */
+  label: string;
+  description: string;
   series: CompositionSeries;
   bars: CompositionBar[];
   keyLabel: (key: number) => string;
@@ -23,6 +26,8 @@ const TOP_RADIUS: [number, number, number, number] = [4, 4, 0, 0];
 
 // REQ-022: stacked bars, interest on the baseline so its early weight is plain to see
 export function CompositionChart({
+  label,
+  description,
   series,
   bars,
   keyLabel,
@@ -31,7 +36,12 @@ export function CompositionChart({
 }: CompositionChartProps) {
   return (
     <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
-      <BarChart data={series.points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+      <BarChart
+        title={label}
+        desc={description}
+        data={series.points}
+        margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+      >
         <CartesianGrid vertical={false} stroke={CHART_COLORS.grid} />
         <XAxis
           dataKey="key"

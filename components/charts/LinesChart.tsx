@@ -20,6 +20,9 @@ export interface ChartLine<K extends string> {
 }
 
 interface LinesChartProps<K extends string> {
+  /** Accessible name and keyboard hint of the chart's focusable surface */
+  label: string;
+  description: string;
   data: ({ period: number } & Partial<Record<K, number>>)[];
   lines: ChartLine<K>[];
   periodLabel: (period: number) => string;
@@ -29,6 +32,8 @@ interface LinesChartProps<K extends string> {
 
 /** One or two money lines over the installments, sharing one axis and one readout. */
 export function LinesChart<K extends string>({
+  label,
+  description,
   data,
   lines,
   periodLabel,
@@ -37,7 +42,12 @@ export function LinesChart<K extends string>({
 }: LinesChartProps<K>) {
   return (
     <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
-      <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+      <LineChart
+        title={label}
+        desc={description}
+        data={data}
+        margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+      >
         <CartesianGrid vertical={false} stroke={CHART_COLORS.grid} />
         <XAxis
           dataKey="period"

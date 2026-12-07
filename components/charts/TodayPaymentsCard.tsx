@@ -69,6 +69,8 @@ export function TodayPaymentsCard({ analysis, inflation, currency }: TodayPaymen
       explainer={[{ question: t("question"), paragraphs }]}
     >
       <LinesChart
+        label={t("title")}
+        description={tCharts("keyboardHint")}
         data={series}
         lines={lines}
         periodLabel={(period) => tCharts("installment", { period })}

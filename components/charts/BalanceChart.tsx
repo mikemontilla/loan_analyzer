@@ -16,10 +16,13 @@ import { installmentTicks } from "@/lib/charts/ticks";
 import { ChartTooltip } from "./ChartTooltip";
 
 interface BalanceChartProps {
+  /** Accessible name and keyboard hint of the chart's focusable surface */
+  label: string;
+  description: string;
   series: BalanceSeries;
   /** Two lines with extra payments; otherwise only the loan's own balance */
   compare: boolean;
-  names: { withExtra: string; withoutExtra: string };
+  names: { withExtra: string; withoutExtra: string; balance: string };
   periodLabel: (period: number) => string;
   axisMoney: (value: number) => string;
   money: (value: number) => string;
@@ -27,6 +30,8 @@ interface BalanceChartProps {
 
 // REQ-023: balance after each installment, with a mark where each extra payment lands
 export function BalanceChart({
+  label,
+  description,
   series,
   compare,
   names,
@@ -36,7 +41,12 @@ export function BalanceChart({
 }: BalanceChartProps) {
   return (
     <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
-      <LineChart data={series.points} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+      <LineChart
+        title={label}
+        desc={description}
+        data={series.points}
+        margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+      >
         <CartesianGrid vertical={false} stroke={CHART_COLORS.grid} />
         <XAxis
           dataKey="period"
@@ -70,7 +80,7 @@ export function BalanceChart({
         )}
         <Line
           dataKey={compare ? "withExtra" : "withoutExtra"}
-          name={compare ? names.withExtra : names.withoutExtra}
+          name={compare ? names.withExtra : names.balance}
           stroke={CHART_COLORS.series1}
           strokeWidth={2}
           dot={false}

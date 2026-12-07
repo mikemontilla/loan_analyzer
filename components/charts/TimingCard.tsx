@@ -56,6 +56,7 @@ function comparisonPoints(points: TimingPoint[], termMonths: number): TimingPoin
 export function TimingCard({ analysis, input, config }: TimingCardProps) {
   const t = useTranslations("charts.timing");
   const tModes = useTranslations("extraPayments.modes");
+  const tCharts = useTranslations("charts");
   const id = useId();
   const firstPayment = input.extraPayments[0];
   const defaultAmount = firstPayment?.amount ?? input.principal.times(DEFAULT_SHARE_OF_PRINCIPAL);
@@ -156,6 +157,8 @@ export function TimingCard({ analysis, input, config }: TimingCardProps) {
       explainer={explainer}
     >
       <LinesChart
+        label={t("title")}
+        description={tCharts("keyboardHint")}
         data={series}
         lines={lines}
         periodLabel={(period) => t("tooltipTitle", { period })}

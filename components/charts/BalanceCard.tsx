@@ -31,7 +31,11 @@ export function BalanceCard({ analysis, input, currency }: BalanceCardProps) {
   const modes = usePaymentModeComparison(input, currency);
   const compare = Boolean(analysis.savings);
   const money = (value: Decimal | number) => formatMoney(new Decimal(value), currency);
-  const names = { withExtra: tb("withExtra"), withoutExtra: tb("withoutExtra") };
+  const names = {
+    withExtra: tb("withExtra"),
+    withoutExtra: tb("withoutExtra"),
+    balance: tb("balance"),
+  };
   const { summary, baselineSummary, baselineSchedule } = analysis;
 
   // One row per year keeps the table readable; the chart has every installment
@@ -116,6 +120,8 @@ export function BalanceCard({ analysis, input, currency }: BalanceCardProps) {
       explainer={explainer}
     >
       <BalanceChart
+        label={tb("title")}
+        description={t("keyboardHint")}
         series={series}
         compare={compare}
         names={names}

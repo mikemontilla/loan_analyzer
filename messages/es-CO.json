@@ -242,6 +242,7 @@
       "lastInstallment": "Una cuota fija pesa menos cada año en pesos de hoy: tu cuota {period}, de {nominal}, equivale a {today} de hoy.",
       "total": "En total pagas {total}; en pesos de hoy, {totalToday}.",
       "lateSaving": "Por eso el ahorro de un abono tardío vale todavía menos en pesos de hoy."
-    }
+    },
+    "keyboardHint": "Usa las flechas izquierda y derecha para recorrer los valores."
   }
 }
