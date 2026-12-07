@@ -7,6 +7,6 @@ export type { LoanSummary, TodayPesosTotals } from "./indicators";
 export { rateEquivalents, toMonthlyRate } from "./rates";
 export { monthAfter } from "./calendar";
 export { buildAmortizationSchedule, estimateBalance } from "./schedule";
-export { savingsByTiming } from "./timing";
-export type { TimingPoint } from "./timing";
+export { savingsByTiming, timingSimulation } from "./timing";
+export type { TimingPoint, TimingSimulation } from "./timing";
 export type * from "./types";

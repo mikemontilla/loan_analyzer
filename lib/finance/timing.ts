@@ -30,7 +30,44 @@ function sampledPeriods(firstPeriod: number, lastPeriod: number, maxPoints: numb
   return periods;
 }
 
+export interface TimingSimulation {
+  /** The sampled installments after which the payment is simulated */
+  periods: number[];
+  /** Each point costs a full schedule, so callers can spread them over time */
+  pointAt: (period: number) => TimingPoint;
+}
+
 // REQ-024: interest saved by a single extra payment depending on the installment it follows
+export function timingSimulation(
+  input: LoanInput,
+  amount: Decimal,
+  mode: ExtraPaymentMode,
+  config: SimulationConfig,
+  maxPoints = DEFAULT_MAX_POINTS,
+): TimingSimulation {
+  const inflation = config.inflationEnabled ? config.expectedInflation : undefined;
+  const baseInput: LoanInput = { ...input, extraPayments: [] };
+  const base = interestTotals(baseInput, inflation);
+  const firstPeriod = scheduleStart(baseInput).startPeriod + 1;
+
+  return {
+    periods: sampledPeriods(firstPeriod, input.termMonths, maxPoints),
+    pointAt: (period) => {
+      const extraPayments = [
+        { id: "timing", amount, frequency: "once" as const, startPeriod: period, mode },
+      ];
+      const withExtra = interestTotals({ ...baseInput, extraPayments }, inflation);
+      return {
+        period,
+        interestSaved: base.nominal.minus(withExtra.nominal),
+        interestSavedToday:
+          base.today && withExtra.today ? base.today.minus(withExtra.today) : undefined,
+      };
+    },
+  };
+}
+
+/** Every point of timingSimulation at once. */
 export function savingsByTiming(
   input: LoanInput,
   amount: Decimal,
@@ -38,21 +75,6 @@ export function savingsByTiming(
   config: SimulationConfig,
   maxPoints = DEFAULT_MAX_POINTS,
 ): TimingPoint[] {
-  const inflation = config.inflationEnabled ? config.expectedInflation : undefined;
-  const baseInput: LoanInput = { ...input, extraPayments: [] };
-  const base = interestTotals(baseInput, inflation);
-  const firstPeriod = scheduleStart(baseInput).startPeriod + 1;
-
-  return sampledPeriods(firstPeriod, input.termMonths, maxPoints).map((period) => {
-    const extraPayments = [
-      { id: "timing", amount, frequency: "once" as const, startPeriod: period, mode },
-    ];
-    const withExtra = interestTotals({ ...baseInput, extraPayments }, inflation);
-    return {
-      period,
-      interestSaved: base.nominal.minus(withExtra.nominal),
-      interestSavedToday:
-        base.today && withExtra.today ? base.today.minus(withExtra.today) : undefined,
-    };
-  });
+  const simulation = timingSimulation(input, amount, mode, config, maxPoints);
+  return simulation.periods.map(simulation.pointAt);
 }
