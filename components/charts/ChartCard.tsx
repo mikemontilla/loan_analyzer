@@ -9,15 +9,28 @@ import { DataTableFallback, type ChartTable } from "./DataTableFallback";
 interface ChartCardProps {
   title: string;
   subtitle: string;
+  /** Inputs that change what this chart simulates */
+  controls?: ReactNode;
   legend?: LegendItem[];
   table: ChartTable;
   explainer: ExplainerItem[];
   /** The chart itself, drawn from already computed data */
   children: ReactNode;
+  /** True while a newer chart is being computed: the current one stays, faded */
+  busy?: boolean;
 }
 
 /** Title, chart, legend, a table view (REQ-035) and the explainer (REQ-026). */
-export function ChartCard({ title, subtitle, legend, table, explainer, children }: ChartCardProps) {
+export function ChartCard({
+  title,
+  subtitle,
+  controls,
+  legend,
+  table,
+  explainer,
+  children,
+  busy = false,
+}: ChartCardProps) {
   const t = useTranslations("charts");
   const titleId = useId();
   const tableId = useId();
@@ -33,8 +46,11 @@ export function ChartCard({ title, subtitle, legend, table, explainer, children 
         </h3>
         <p className="text-sm text-slate-700">{subtitle}</p>
       </div>
+      {controls}
       {legend && legend.length > 1 && <ChartLegend items={legend} />}
-      {children}
+      <div aria-busy={busy} className={`transition-opacity ${busy ? "opacity-60" : ""}`}>
+        {children}
+      </div>
       <div>
         <button
           type="button"

@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import type { BalanceSeries } from "@/lib/charts/series";
 import { CHART_COLORS, CHART_HEIGHT } from "@/lib/charts/palette";
+import { installmentTicks } from "@/lib/charts/ticks";
 import { ChartTooltip } from "./ChartTooltip";
 
 interface BalanceChartProps {
@@ -41,6 +42,7 @@ export function BalanceChart({
           dataKey="period"
           type="number"
           domain={[0, "dataMax"]}
+          ticks={installmentTicks(0, series.points.at(-1)?.period ?? 0)}
           tickLine={false}
           stroke={CHART_COLORS.axis}
           tick={{ fill: CHART_COLORS.tick, fontSize: 12 }}

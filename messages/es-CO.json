@@ -211,6 +211,37 @@
       "modes": "Con los mismos abonos, reducir el plazo ahorra {termSaved} en intereses. Reducir la cuota ahorra {installmentSaved} y baja tu cuota a {installment}.",
       "modesWithoutInstallment": "Con los mismos abonos, reducir el plazo ahorra {termSaved} en intereses y reducir la cuota ahorra {installmentSaved}.",
       "modesAdvice": "Reducir la cuota te deja más dinero libre cada mes; reducir el plazo ahorra más intereses."
+    },
+    "timing": {
+      "title": "¿Cuándo conviene abonar?",
+      "subtitle": "Intereses que ahorrarías con un solo abono, según la cuota después de la cual lo hagas.",
+      "amountLabel": "Monto a simular",
+      "modeLabel": "Al abonar",
+      "invalidAmount": "Escribe un monto mayor que 0 para ver la gráfica.",
+      "saved": "Ahorro en intereses",
+      "savedToday": "En pesos de hoy",
+      "periodColumn": "Abono después de la cuota",
+      "tooltipTitle": "Abono después de la cuota {period}",
+      "earlyQuestion": "¿Es mejor abonar al inicio o al final?",
+      "earlyThree": "Un abono de {amount} después de la cuota {period1} ahorra {saved1} en intereses; después de la cuota {period2}, {saved2}; y después de la cuota {period3}, {saved3}.",
+      "earlyTwo": "Un abono de {amount} después de la cuota {period1} ahorra {saved1} en intereses; después de la cuota {period2}, {saved2}.",
+      "earlyYield": "En pesos ahorrados, conviene al inicio. Pero cada peso que abonas rinde siempre la tasa de tu crédito, {rate} E.A.: abonar temprano ahorra más porque ese peso deja de cobrar intereses durante más tiempo.",
+      "smallQuestion": "¿Valen la pena los abonos pequeños?",
+      "small": "Sí: {monthly} al mes desde la cuota 1 ahorran {monthlySaved} y terminan el crédito en la cuota {monthlyEnd} en lugar de la {term}. Abonar lo mismo una vez al año ({annual} desde la cuota 12) ahorra {annualSaved}.",
+      "smallAdvice": "La constancia importa más que el tamaño.",
+      "feesQuestion": "¿Me pueden cobrar por abonar?",
+      "fees": "En Colombia, los créditos en pesos se pueden pagar por anticipado, en todo o en parte, sin penalidad (Ley 1555 de 2012 y Ley 2032 de 2020, para créditos de hasta 880 salarios mínimos). Los créditos de vivienda también se pueden prepagar sin penalidad (Ley 546 de 1999). Al abonar, deja por escrito que el abono va a capital y confirma las condiciones con tu entidad."
+    },
+    "today": {
+      "title": "Tus cuotas en pesos de hoy",
+      "subtitle": "Lo que pagas cada mes (cuota y gastos mensuales) y lo que eso vale en pesos de hoy, con una inflación esperada de {rate} E.A.",
+      "nominal": "Lo que pagas",
+      "today": "En pesos de hoy",
+      "periodColumn": "Cuota",
+      "question": "¿Qué hace la inflación?",
+      "lastInstallment": "Una cuota fija pesa menos cada año en pesos de hoy: tu cuota {period}, de {nominal}, equivale a {today} de hoy.",
+      "total": "En total pagas {total}; en pesos de hoy, {totalToday}.",
+      "lateSaving": "Por eso el ahorro de un abono tardío vale todavía menos en pesos de hoy."
     }
   }
 }

@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl";
 import type { LoanAnalysis, LoanInput, SimulationConfig } from "@/lib/finance";
 import { BalanceCard } from "./BalanceCard";
 import { CompositionCard } from "./CompositionCard";
+import { TimingCard } from "./TimingCard";
+import { TodayPaymentsCard } from "./TodayPaymentsCard";
 
 interface LoanChartsProps {
   analysis: LoanAnalysis;
@@ -27,6 +29,14 @@ export function LoanCharts({ analysis, input, config, isUpdating }: LoanChartsPr
       <div className={`flex flex-col gap-4 transition-opacity ${isUpdating ? "opacity-60" : ""}`}>
         <CompositionCard analysis={analysis} currency={config.currency} />
         <BalanceCard analysis={analysis} input={input} currency={config.currency} />
+        <TimingCard analysis={analysis} input={input} config={config} />
+        {config.inflationEnabled && config.expectedInflation && (
+          <TodayPaymentsCard
+            analysis={analysis}
+            inflation={config.expectedInflation}
+            currency={config.currency}
+          />
+        )}
       </div>
     </section>
   );

@@ -1,0 +1,76 @@
+"use client";
+
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { CHART_COLORS, CHART_HEIGHT } from "@/lib/charts/palette";
+import { installmentTicks } from "@/lib/charts/ticks";
+import { ChartTooltip } from "./ChartTooltip";
+
+export interface ChartLine<K extends string> {
+  dataKey: K;
+  name: string;
+  color: string;
+}
+
+interface LinesChartProps<K extends string> {
+  data: ({ period: number } & Partial<Record<K, number>>)[];
+  lines: ChartLine<K>[];
+  periodLabel: (period: number) => string;
+  axisMoney: (value: number) => string;
+  money: (value: number) => string;
+}
+
+/** One or two money lines over the installments, sharing one axis and one readout. */
+export function LinesChart<K extends string>({
+  data,
+  lines,
+  periodLabel,
+  axisMoney,
+  money,
+}: LinesChartProps<K>) {
+  return (
+    <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
+      <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+        <CartesianGrid vertical={false} stroke={CHART_COLORS.grid} />
+        <XAxis
+          dataKey="period"
+          type="number"
+          domain={["dataMin", "dataMax"]}
+          ticks={installmentTicks(data[0]?.period ?? 0, data.at(-1)?.period ?? 0)}
+          tickLine={false}
+          stroke={CHART_COLORS.axis}
+          tick={{ fill: CHART_COLORS.tick, fontSize: 12 }}
+        />
+        <YAxis
+          tickFormatter={axisMoney}
+          axisLine={false}
+          tickLine={false}
+          width={72}
+          tick={{ fill: CHART_COLORS.tick, fontSize: 12 }}
+        />
+        <Tooltip
+          cursor={{ stroke: CHART_COLORS.axis }}
+          content={(props) => <ChartTooltip {...props} title={periodLabel} format={money} />}
+        />
+        {lines.map((line) => (
+          <Line
+            key={line.dataKey}
+            dataKey={line.dataKey}
+            name={line.name}
+            stroke={line.color}
+            strokeWidth={2}
+            dot={false}
+            isAnimationActive={false}
+          />
+        ))}
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}
