@@ -5,7 +5,7 @@ import { useChartUnit } from "@/hooks/useChartUnit";
 import { useDurationFormat } from "@/hooks/useDurationFormat";
 import { useMemo } from "react";
 import { Decimal, MONTHS_PER_YEAR, type CurrencyCode, type LoanAnalysis } from "@/lib/finance";
-import { toBalanceSeries, toBalanceShares } from "@/lib/charts/series";
+import { toBalanceSeries, toBalanceShares, markablePeriods } from "@/lib/charts/series";
 import { CHART_COLORS } from "@/lib/charts/palette";
 import { formatMoney } from "@/lib/format/format";
 import { ChartCard } from "./ChartCard";
@@ -35,7 +35,7 @@ export function BalanceCard({ analysis, termMonths, currency }: BalanceCardProps
   const lines: ChartLine<"balance">[] = [
     { dataKey: "balance", name: tb("balance"), color: BALANCE_COLOR },
   ];
-  const hasPayments = series.payments.length > 0;
+  const markedPeriods = markablePeriods(series.payments);
   const { summary, baselineSummary } = analysis;
 
   // One row per year keeps the table readable; the chart has every installment
@@ -82,7 +82,7 @@ export function BalanceCard({ analysis, termMonths, currency }: BalanceCardProps
       title={tb("title")}
       subtitle={[
         tb(unit.percent ? "subtitlePercent" : "subtitle"),
-        hasPayments && t("paymentsMarked"),
+        markedPeriods.length > 0 && t("paymentsMarked"),
       ]
         .filter(Boolean)
         .join(" ")}
@@ -95,11 +95,7 @@ export function BalanceCard({ analysis, termMonths, currency }: BalanceCardProps
         description={t("keyboardHint")}
         data={shown.points}
         lines={lines}
-        marks={shown.payments.map((payment) => ({
-          period: payment.period,
-          value: payment.balance,
-          color: BALANCE_COLOR,
-        }))}
+        markedPeriods={markedPeriods}
         periodLabel={(period) => t("installment", { period })}
         axisFormat={unit.axisFormat}
         format={unit.format}

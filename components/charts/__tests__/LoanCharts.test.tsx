@@ -176,3 +176,13 @@ describe("Percentage view", () => {
     expect(table.row(19)).toEqual(["240", "100%"]);
   });
 });
+
+describe("Extra payment marks", () => {
+  it("REQ-023: a monthly extra payment is not marked on the balance and interest lines", async () => {
+    await case1With([{ amount: "200000", startPeriod: "1", frequency: "monthly" }]);
+    for (const title of [BALANCE, INTEREST]) {
+      const card = await chart(title);
+      expect(card.queryByText(/Los puntos marcan tus abonos/)).not.toBeInTheDocument();
+    }
+  });
+});

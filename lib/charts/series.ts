@@ -185,3 +185,11 @@ export function toCumulativeInterestShares(
   });
   return { points: series.points.map(share), payments: series.payments.map(share) };
 }
+
+/** Up to three years of monthly payments, or one payment a year for 36 years, stay readable */
+const MAX_PAYMENT_MARKS = 36;
+
+// REQ-023: the installments to mark as extra payments; a dot on nearly every point says nothing
+export function markablePeriods(payments: { period: number }[]): number[] {
+  return payments.length > MAX_PAYMENT_MARKS ? [] : payments.map((payment) => payment.period);
+}

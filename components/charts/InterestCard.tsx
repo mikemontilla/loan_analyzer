@@ -11,7 +11,11 @@ import {
   type LoanAnalysis,
   type LoanInput,
 } from "@/lib/finance";
-import { toCumulativeInterestSeries, toCumulativeInterestShares } from "@/lib/charts/series";
+import {
+  toCumulativeInterestSeries,
+  toCumulativeInterestShares,
+  markablePeriods,
+} from "@/lib/charts/series";
 import { CHART_COLORS } from "@/lib/charts/palette";
 import { formatMoney, formatPercent } from "@/lib/format/format";
 import { usePaymentModeComparison } from "@/hooks/usePaymentModeComparison";
@@ -44,7 +48,7 @@ export function InterestCard({ analysis, input, currency }: InterestCardProps) {
   const lines: ChartLine<"interest">[] = [
     { dataKey: "interest", name: ti("line"), color: INTEREST_COLOR },
   ];
-  const hasPayments = series.payments.length > 0;
+  const markedPeriods = markablePeriods(series.payments);
   const { totalInterest, lastPeriod } = analysis.summary;
 
   // One row per year keeps the table readable; the chart has every installment
@@ -73,7 +77,7 @@ export function InterestCard({ analysis, input, currency }: InterestCardProps) {
       );
     }
     paragraphs.push(ti("why"));
-    if (hasPayments) paragraphs.push(ti("afterPayments"));
+    if (series.payments.length > 0) paragraphs.push(ti("afterPayments"));
   }
   const explainer: ExplainerItem[] = [{ paragraphs }];
   if (modes) {
@@ -100,7 +104,7 @@ export function InterestCard({ analysis, input, currency }: InterestCardProps) {
       title={ti("title")}
       subtitle={[
         ti(unit.percent ? "subtitlePercent" : "subtitle"),
-        hasPayments && t("paymentsMarked"),
+        markedPeriods.length > 0 && t("paymentsMarked"),
       ]
         .filter(Boolean)
         .join(" ")}
@@ -113,11 +117,7 @@ export function InterestCard({ analysis, input, currency }: InterestCardProps) {
         description={t("keyboardHint")}
         data={shown.points}
         lines={lines}
-        marks={shown.payments.map((payment) => ({
-          period: payment.period,
-          value: payment.interest,
-          color: INTEREST_COLOR,
-        }))}
+        markedPeriods={markedPeriods}
         periodLabel={(period) => t("installment", { period })}
         axisFormat={unit.axisFormat}
         format={unit.format}

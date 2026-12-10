@@ -4,7 +4,6 @@ import {
   CartesianGrid,
   Line,
   LineChart,
-  ReferenceDot,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -20,20 +19,14 @@ export interface ChartLine<K extends string> {
   color: string;
 }
 
-/** A point drawn over a line, such as an extra payment */
-export interface ChartMark {
-  period: number;
-  value: number;
-  color: string;
-}
-
 interface LinesChartProps<K extends string> {
   /** Accessible name and keyboard hint of the chart's focusable surface */
   label: string;
   description: string;
   data: ({ period: number } & Partial<Record<K, number>>)[];
   lines: ChartLine<K>[];
-  marks?: ChartMark[];
+  /** Installments marked with a dot on the first line, such as extra payments */
+  markedPeriods?: number[];
   periodLabel: (period: number) => string;
   axisFormat: (value: number) => string;
   format: (value: number) => string;
@@ -42,17 +35,20 @@ interface LinesChartProps<K extends string> {
 }
 
 /** One or two lines over the installments, sharing one axis and one readout, with optional marks. */
+const MARK_RADIUS = 5;
+
 export function LinesChart<K extends string>({
   label,
   description,
   data,
   lines,
-  marks = [],
+  markedPeriods = [],
   periodLabel,
   axisFormat,
   format,
   shareScale = false,
 }: LinesChartProps<K>) {
+  const marked = new Set(markedPeriods);
   return (
     <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
       <LineChart
@@ -84,26 +80,31 @@ export function LinesChart<K extends string>({
           cursor={{ stroke: CHART_COLORS.axis }}
           content={(props) => <ChartTooltip {...props} title={periodLabel} format={format} />}
         />
-        {lines.map((line) => (
+        {lines.map((line, index) => (
           <Line
             key={line.dataKey}
             dataKey={line.dataKey}
             name={line.name}
             stroke={line.color}
             strokeWidth={2}
-            dot={false}
+            // The line draws its own marks: one ReferenceDot per mark costs a chart update each
+            dot={
+              index === 0 && marked.size > 0
+                ? ({ cx, cy, payload }) =>
+                    marked.has(payload.period) ? (
+                      <circle
+                        key={payload.period}
+                        cx={cx}
+                        cy={cy}
+                        r={MARK_RADIUS}
+                        fill={line.color}
+                        stroke={CHART_COLORS.surface}
+                        strokeWidth={2}
+                      />
+                    ) : null
+                : false
+            }
             isAnimationActive={false}
-          />
-        ))}
-        {marks.map((mark) => (
-          <ReferenceDot
-            key={mark.period}
-            x={mark.period}
-            y={mark.value}
-            r={5}
-            fill={mark.color}
-            stroke={CHART_COLORS.surface}
-            strokeWidth={2}
           />
         ))}
       </LineChart>

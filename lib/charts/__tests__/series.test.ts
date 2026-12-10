@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { analyzeLoan, Decimal, savingsByTiming, type ExtraPayment } from "@/lib/finance";
 import { case1Input } from "@/lib/finance/__tests__/helpers";
 import {
+  markablePeriods,
   toBalanceShares,
   toCompositionShares,
   toCumulativeInterestShares,
@@ -176,5 +177,18 @@ describe("percentage views", () => {
     ).amortizationSchedule;
     const { points } = toCumulativeInterestShares(toCumulativeInterestSeries(free));
     expect(points.every((point) => point.interest === 0)).toBe(true);
+  });
+});
+
+describe("markablePeriods", () => {
+  const points = (count: number) =>
+    Array.from({ length: count }, (_, index) => ({ period: index + 1, balance: 0 }));
+
+  it("REQ-023: marks each extra payment when there are few of them", () => {
+    expect(markablePeriods(points(20))).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+  });
+
+  it("REQ-023: a payment in every installment is not marked, since a dot on every point says nothing", () => {
+    expect(markablePeriods(points(240))).toEqual([]);
   });
 });
