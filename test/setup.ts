@@ -6,4 +6,8 @@ import { afterEach } from "vitest";
 // which can take over a second while the suite runs files in parallel
 configure({ asyncUtilTimeout: 3000 });
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  // The simulator writes its scenario into the address; the next test must not open it as a link
+  if (typeof window !== "undefined") window.history.replaceState(null, "", "/");
+});

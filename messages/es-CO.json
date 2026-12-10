@@ -30,7 +30,14 @@
     "inflationOff": "Sin inflación",
     "usuryOn": "Tasa de usura: {rate} E.A.",
     "usuryOff": "Sin tasa de usura",
-    "extraPaymentsTitle": "Abonos extraordinarios"
+    "extraPaymentsTitle": "Abonos extraordinarios",
+    "invalidLink": "No pudimos abrir el enlace: está incompleto, fue modificado o es de otra versión de la app. Empezamos con los valores por defecto.",
+    "share": {
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado. Lleva todos los datos de esta simulación: quien lo abra verá este mismo escenario.",
+      "copyFailed": "No se pudo copiar. Copia la dirección que aparece en la barra del navegador.",
+      "incomplete": "Completa los datos del crédito para compartirlo."
+    }
   },
   "loan": {
     "principalLabel": "Monto del crédito",
