@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useDurationFormat } from "@/hooks/useDurationFormat";
 import { useId, useMemo, useState } from "react";
 import { MoneyInput } from "@/components/form/MoneyInput";
 import { SelectField } from "@/components/form/SelectField";
@@ -57,6 +58,7 @@ export function TimingCard({ analysis, input, config }: TimingCardProps) {
   const t = useTranslations("charts.timing");
   const tModes = useTranslations("extraPayments.modes");
   const tCharts = useTranslations("charts");
+  const duration = useDurationFormat();
   const id = useId();
   const firstPayment = input.extraPayments[0];
   const defaultAmount = firstPayment?.amount ?? input.principal.times(DEFAULT_SHARE_OF_PRINCIPAL);
@@ -94,6 +96,7 @@ export function TimingCard({ analysis, input, config }: TimingCardProps) {
       ...Object.fromEntries(
         compared.flatMap((point, index) => [
           [`period${index + 1}`, point.period],
+          [`time${index + 1}`, duration(point.period)],
           [`saved${index + 1}`, money(point.interestSaved)],
         ]),
       ),
@@ -115,7 +118,9 @@ export function TimingCard({ analysis, input, config }: TimingCardProps) {
             monthly: money(small.monthly),
             monthlySaved: money(small.monthlySaved),
             monthlyEnd: small.monthlyEnd,
+            monthlyEndTime: duration(small.monthlyEnd),
             term: input.termMonths,
+            termTime: duration(input.termMonths),
             annual: money(small.annual),
             annualSaved: money(small.annualSaved),
           }),

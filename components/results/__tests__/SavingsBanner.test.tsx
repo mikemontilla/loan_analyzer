@@ -17,42 +17,44 @@ describe("SavingsBanner", () => {
   it("REQ-019 case 2: $10.000.000 after installment 12, reducing the term", async () => {
     await case1With([{ amount: "10000000", startPeriod: "12" }]);
     expect(text(await banner())).toContain(
-      "Con tus abonos ahorras $ 71.370.801 en intereses y terminas el crédito en la cuota 172, 68 meses antes.",
+      "Con tus abonos ahorras $ 71.370.801 en intereses y terminas el crédito en la cuota 172 (14 años y 4 meses), 5 años y 8 meses antes.",
     );
   });
 
   it("REQ-019 case 3: the same payment at installment 120 saves less", async () => {
     await case1With([{ amount: "10000000", startPeriod: "120" }]);
     expect(text(await banner())).toContain("ahorras $ 22.039.031 en intereses");
-    expect(text(await banner())).toContain("en la cuota 213, 27 meses antes");
+    expect(text(await banner())).toContain(
+      "en la cuota 213 (17 años y 9 meses), 2 años y 3 meses antes",
+    );
   });
 
   it("REQ-019 case 4: reducing the installment keeps the term and lowers the installment", async () => {
     await case1With([{ amount: "10000000", startPeriod: "12", mode: "reduceInstallment" }]);
     const content = text(await banner());
     expect(content).toContain("ahorras $ 17.295.936 en intereses");
-    expect(content).toContain("en la cuota 240, en el plazo original");
-    expect(content).toContain("Desde la cuota 13, tu cuota baja a $ 1.064.319.");
+    expect(content).toContain("en la cuota 240 (20 años), en el plazo original");
+    expect(content).toContain("Desde la cuota 13 (1 año y 1 mes), tu cuota baja a $ 1.064.319.");
   });
 
   it("REQ-019 case 5: $200.000 every month from installment 1", async () => {
     await case1With([{ amount: "200000", frequency: "monthly", startPeriod: "1" }]);
     expect(text(await banner())).toContain(
-      "ahorras $ 84.372.064 en intereses y terminas el crédito en la cuota 145, 95 meses antes",
+      "ahorras $ 84.372.064 en intereses y terminas el crédito en la cuota 145 (12 años y 1 mes), 7 años y 11 meses antes",
     );
   });
 
   it("REQ-019 case 6: $2.400.000 every year from installment 12", async () => {
     await case1With([{ amount: "2400000", frequency: "annual", startPeriod: "12" }]);
     expect(text(await banner())).toContain(
-      "ahorras $ 80.150.706 en intereses y terminas el crédito en la cuota 148, 92 meses antes",
+      "ahorras $ 80.150.706 en intereses y terminas el crédito en la cuota 148 (12 años y 4 meses), 7 años y 8 meses antes",
     );
   });
 
   it("spec edge case: a payment larger than the balance pays off the loan and shows the unapplied rest", async () => {
     await case1With([{ amount: "500000000", startPeriod: "12" }]);
     const content = text(await banner());
-    expect(content).toContain("terminas el crédito en la cuota 12, 228 meses antes");
+    expect(content).toContain("terminas el crédito en la cuota 12 (1 año), 19 años antes");
     expect(content).toContain(
       "$ 401.098.600 de tus abonos no se aplicaron porque el crédito ya estaba pagado.",
     );

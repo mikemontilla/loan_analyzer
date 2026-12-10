@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useDurationFormat } from "@/hooks/useDurationFormat";
 import { useMemo } from "react";
 import { Decimal, type CurrencyCode, type LoanAnalysis } from "@/lib/finance";
 import { toCompositionSeries } from "@/lib/charts/series";
@@ -19,6 +20,7 @@ interface CompositionCardProps {
 export function CompositionCard({ analysis, currency }: CompositionCardProps) {
   const t = useTranslations("charts");
   const tc = useTranslations("charts.composition");
+  const duration = useDurationFormat();
   const rows = analysis.amortizationSchedule;
   const series = useMemo(() => toCompositionSeries(rows), [rows]);
   const money = (value: Decimal | number) => formatMoney(new Decimal(value), currency);
@@ -65,7 +67,7 @@ export function CompositionCard({ analysis, currency }: CompositionCardProps) {
           : [
               crossover === first.period
                 ? tc("crossoverFirst")
-                : tc("crossover", { period: crossover }),
+                : tc("crossover", { period: crossover, time: duration(crossover) }),
             ]),
         tc("why"),
       ],
@@ -77,7 +79,7 @@ export function CompositionCard({ analysis, currency }: CompositionCardProps) {
       paragraphs: [
         byYear
           ? tc("extraPaymentsYear", { year: lastKey })
-          : tc("extraPaymentsInstallment", { period: lastKey }),
+          : tc("extraPaymentsInstallment", { period: lastKey, time: duration(lastKey) }),
       ],
     });
   }

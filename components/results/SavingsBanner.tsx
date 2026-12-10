@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useDurationFormat } from "@/hooks/useDurationFormat";
 import type { CurrencyCode, Decimal, LoanAnalysis, LoanInput } from "@/lib/finance";
 import { formatMoney } from "@/lib/format/format";
 import { lowerInstallment } from "./lowerInstallment";
@@ -14,6 +15,7 @@ interface SavingsBannerProps {
 // REQ-019: what the extra payments are worth; REQ-021: also in today's pesos
 export function SavingsBanner({ analysis, input, currency }: SavingsBannerProps) {
   const t = useTranslations("results.savings");
+  const duration = useDurationFormat();
   const { savings, summary } = analysis;
   if (!savings) return null;
   const money = (amount: Decimal) => formatMoney(amount, currency);
@@ -33,14 +35,20 @@ export function SavingsBanner({ analysis, input, currency }: SavingsBannerProps)
           ? t("earlier", {
               saved: money(savings.interestSaved),
               period: summary.lastPeriod,
-              months: savings.monthsSaved,
+              time: duration(summary.lastPeriod),
+              earlier: duration(savings.monthsSaved),
             })
-          : t("onTime", { saved: money(savings.interestSaved), period: summary.lastPeriod })}
+          : t("onTime", {
+              saved: money(savings.interestSaved),
+              period: summary.lastPeriod,
+              time: duration(summary.lastPeriod),
+            })}
       </p>
       {lowered && (
         <p>
           {t("lowerInstallment", {
             period: lowered.period,
+            time: duration(lowered.period),
             amount: money(lowered.installment),
           })}
         </p>

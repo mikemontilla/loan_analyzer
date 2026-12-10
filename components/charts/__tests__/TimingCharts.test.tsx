@@ -30,7 +30,7 @@ describe("Savings by timing chart", () => {
     expect(card.getByLabelText<HTMLInputElement>("Monto a simular").value).toBe("10.000.000");
     const explainer = explainerText(card);
     expect(explainer).toContain(
-      "Un abono de $ 10.000.000 después de la cuota 12 ahorra $ 71.370.801 en intereses; después de la cuota 120, $ 22.039.031;",
+      "Un abono de $ 10.000.000 después de la cuota 12 (1 año) ahorra $ 71.370.801 en intereses; después de la cuota 120 (10 años), $ 22.039.031;",
     );
     expect(explainer).toContain(
       "cada peso que abonas rinde siempre la tasa de tu crédito, 14,00% E.A.",
@@ -40,7 +40,7 @@ describe("Savings by timing chart", () => {
   it("REQ-024/026 case 5 and 6: small steady payments are worth it", async () => {
     await case1With();
     expect(explainerText(await timingCard())).toContain(
-      "Sí: $ 200.000 al mes desde la cuota 1 ahorran $ 84.372.064 y terminan el crédito en la cuota 145 en lugar de la 240. Abonar lo mismo una vez al año ($ 2.400.000 desde la cuota 12) ahorra $ 80.150.706.",
+      "Sí: $ 200.000 al mes desde la cuota 1 ahorran $ 84.372.064 y terminan el crédito en la cuota 145 (12 años y 1 mes) en lugar de la 240 (20 años). Abonar lo mismo una vez al año ($ 2.400.000 desde la cuota 12) ahorra $ 80.150.706.",
     );
   });
 
@@ -82,14 +82,16 @@ describe("Payments in today's pesos chart", () => {
   it("REQ-025/026 case 1 + 5% inflation: shows how much the last installment and the total weigh today", async () => {
     await case1With([], { inflation: "5" });
     const explainer = explainerText(await chart(TODAY));
-    expect(explainer).toContain("tu cuota 240, de $ 1.184.038, equivale a $ 446.251 de hoy.");
+    expect(explainer).toContain(
+      "tu cuota 240 (20 años), de $ 1.184.038, equivale a $ 446.251 de hoy.",
+    );
     expect(explainer).toContain("En total pagas $ 284.169.079; en pesos de hoy, $ 181.090.821.");
   });
 
   it("REQ-025 case 2 + 5% inflation: quotes the last full installment, not the smaller final one", async () => {
     await case1With([{ amount: "10000000", startPeriod: "12" }], { inflation: "5" });
     expect(explainerText(await chart(TODAY))).toMatch(
-      /tu cuota 171, de \$ 1\.184\.038, equivale a \$ [\d.]+ de hoy\./,
+      /tu cuota 171 \(14 años y 3 meses\), de \$ 1\.184\.038, equivale a \$ [\d.]+ de hoy\./,
     );
   });
 

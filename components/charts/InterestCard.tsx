@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useDurationFormat } from "@/hooks/useDurationFormat";
 import { useMemo } from "react";
 import {
   Decimal,
@@ -30,6 +31,7 @@ const INTEREST_COLOR = CHART_COLORS.series2;
 export function InterestCard({ analysis, input, currency }: InterestCardProps) {
   const t = useTranslations("charts");
   const ti = useTranslations("charts.interest");
+  const duration = useDurationFormat();
   const rows = analysis.amortizationSchedule;
   const series = useMemo(() => toCumulativeInterestSeries(rows), [rows]);
   const modes = usePaymentModeComparison(input, currency);
@@ -50,7 +52,9 @@ export function InterestCard({ analysis, input, currency }: InterestCardProps) {
     rows: yearly.map((point) => [String(point.period), money(point.interest)]),
   };
 
-  const paragraphs = [ti("total", { total: money(totalInterest), count: lastPeriod })];
+  const paragraphs = [
+    ti("total", { total: money(totalInterest), count: lastPeriod, time: duration(lastPeriod) }),
+  ];
   if (totalInterest.greaterThan(0)) {
     const halfway = totalInterest.div(2).toNumber();
     const half = series.points.find((point) => point.interest >= halfway);
@@ -58,6 +62,7 @@ export function InterestCard({ analysis, input, currency }: InterestCardProps) {
       paragraphs.push(
         ti("half", {
           period: half.period,
+          time: duration(half.period),
           share: formatPercent(new Decimal(half.period).div(lastPeriod), 0),
         }),
       );

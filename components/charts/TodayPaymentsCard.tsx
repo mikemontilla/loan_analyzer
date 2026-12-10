@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useDurationFormat } from "@/hooks/useDurationFormat";
 import { useMemo } from "react";
 import { toMonthlyPaymentSeries } from "@/lib/charts/series";
 import { CHART_COLORS } from "@/lib/charts/palette";
@@ -22,6 +23,7 @@ interface TodayPaymentsCardProps {
 export function TodayPaymentsCard({ analysis, inflation, currency }: TodayPaymentsCardProps) {
   const t = useTranslations("charts.today");
   const tCharts = useTranslations("charts");
+  const duration = useDurationFormat();
   const rows = analysis.amortizationSchedule;
   const series = useMemo(() => toMonthlyPaymentSeries(rows, inflation), [rows, inflation]);
   const money = (value: Decimal | number) => formatMoney(new Decimal(value), currency);
@@ -44,6 +46,7 @@ export function TodayPaymentsCard({ analysis, inflation, currency }: TodayPaymen
       ? [
           t("lastInstallment", {
             period: quoted.period,
+            time: duration(quoted.period),
             nominal: money(quoted.nominal),
             today: money(quoted.today),
           }),

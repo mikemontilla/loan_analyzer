@@ -21,7 +21,9 @@ describe("Installment composition chart", () => {
     expect(text(explainer)).toContain(
       "En tu primera cuota de $ 1.184.038, $ 1.097.885 (93%) son intereses y solo $ 86.153 abonan a capital.",
     );
-    expect(text(explainer)).toContain("Desde la cuota 178 pagas más capital que intereses.");
+    expect(text(explainer)).toContain(
+      "Desde la cuota 178 (14 años y 10 meses) pagas más capital que intereses.",
+    );
   });
 
   it("REQ-035 case 1: the table view lists the 20 years of the chart", async () => {
@@ -58,7 +60,7 @@ describe("Balance chart", () => {
     await case1With();
     const card = await chart(BALANCE);
     expect(text(card.getByRole("note", { name: "¿Qué significa esto?" }))).toContain(
-      "después de la cuota 120, a mitad del plazo, todavía debes $ 78.756.045 de los $ 100.000.000 que te prestaron.",
+      "después de la cuota 120 (10 años), a mitad del plazo, todavía debes $ 78.756.045 de los $ 100.000.000 que te prestaron.",
     );
     expect(card.queryByText(/Los puntos marcan tus abonos/)).not.toBeInTheDocument();
   });
@@ -68,7 +70,7 @@ describe("Balance chart", () => {
     const card = await chart(BALANCE);
     expect(card.getByText(/Los puntos marcan tus abonos/)).toBeInTheDocument();
     expect(text(card.getByRole("note", { name: "¿Qué significa esto?" }))).toContain(
-      "Con tus abonos, el saldo llega a $ 0 en la cuota 172 en lugar de la 240.",
+      "Con tus abonos, el saldo llega a $ 0 en la cuota 172 (14 años y 4 meses) en lugar de la 240 (20 años).",
     );
     expect(card.queryByText("Sin abonos")).not.toBeInTheDocument();
   });
@@ -99,9 +101,11 @@ describe("Cumulative interest chart", () => {
     await case1With();
     const card = await chart(INTEREST);
     const explainer = text(card.getByRole("note", { name: "¿Qué significa esto?" }));
-    expect(explainer).toContain("En total pagas $ 184.169.079 de intereses en 240 cuotas.");
     expect(explainer).toContain(
-      "En la cuota 89 ya pagaste la mitad de esos intereses, cuando apenas llevas el 37% de las cuotas.",
+      "En total pagas $ 184.169.079 de intereses en 240 cuotas (20 años).",
+    );
+    expect(explainer).toContain(
+      "En la cuota 89 (7 años y 5 meses) ya pagaste la mitad de esos intereses, cuando apenas llevas el 37% de las cuotas.",
     );
     expect(card.queryByText(/Los puntos marcan tus abonos/)).not.toBeInTheDocument();
   });
@@ -129,7 +133,9 @@ describe("Cumulative interest chart", () => {
     const card = await chart(INTEREST);
     expect(card.getByText(/Los puntos marcan tus abonos/)).toBeInTheDocument();
     const explainer = text(card.getByRole("note", { name: "¿Qué significa esto?" }));
-    expect(explainer).toContain("En total pagas $ 112.798.277 de intereses en 172 cuotas.");
+    expect(explainer).toContain(
+      "En total pagas $ 112.798.277 de intereses en 172 cuotas (14 años y 4 meses).",
+    );
     expect(explainer).toContain(
       "Con los mismos abonos, reducir el plazo ahorra $ 71.370.801 en intereses. Reducir la cuota ahorra $ 17.295.936 y baja tu cuota a $ 1.064.319.",
     );

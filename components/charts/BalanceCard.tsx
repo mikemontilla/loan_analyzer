@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useDurationFormat } from "@/hooks/useDurationFormat";
 import { useMemo } from "react";
 import { Decimal, MONTHS_PER_YEAR, type CurrencyCode, type LoanAnalysis } from "@/lib/finance";
 import { toBalanceSeries } from "@/lib/charts/series";
@@ -22,6 +23,7 @@ const BALANCE_COLOR = CHART_COLORS.series1;
 export function BalanceCard({ analysis, termMonths, currency }: BalanceCardProps) {
   const t = useTranslations("charts");
   const tb = useTranslations("charts.balance");
+  const duration = useDurationFormat();
   const rows = analysis.amortizationSchedule;
   const series = useMemo(() => toBalanceSeries(rows), [rows]);
   const money = (value: Decimal | number) => formatMoney(new Decimal(value), currency);
@@ -49,9 +51,11 @@ export function BalanceCard({ analysis, termMonths, currency }: BalanceCardProps
         ? tb("paidOff", {
             zero: money(0),
             period: summary.lastPeriod,
+            time: duration(summary.lastPeriod),
             baselinePeriod: baselineSummary.lastPeriod,
+            baselineTime: duration(baselineSummary.lastPeriod),
           })
-        : tb("paidOffOnTime", { period: summary.lastPeriod }),
+        : tb("paidOffOnTime", { period: summary.lastPeriod, time: duration(summary.lastPeriod) }),
     );
   } else {
     const half = Math.floor(termMonths / 2);
@@ -60,6 +64,7 @@ export function BalanceCard({ analysis, termMonths, currency }: BalanceCardProps
       paragraphs.push(
         tb("slowStart", {
           period: half,
+          time: duration(half),
           balance: money(halfPoint.balance),
           principal: money(series.points[0].balance),
         }),
