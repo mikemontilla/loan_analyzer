@@ -3,20 +3,11 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CurrencyCode, ScheduleRow } from "@/lib/finance";
+import { SCHEDULE_MONEY_COLUMNS } from "@/lib/export/toRows";
 import { formatMoney, formatYearMonth } from "@/lib/format/format";
 
 /** Rows rendered at first and per "show more": five years keeps a 360-row table quick to draw */
 export const ROWS_PER_BLOCK = 60;
-
-const MONEY_COLUMNS = [
-  "openingBalance",
-  "interest",
-  "principalPaid",
-  "monthlyExpenses",
-  "extraPayment",
-  "totalPayment",
-  "closingBalance",
-] as const satisfies readonly (keyof ScheduleRow)[];
 
 interface AmortizationTableProps {
   rows: ScheduleRow[];
@@ -74,7 +65,7 @@ export function AmortizationTable({ rows, currency }: AmortizationTableProps) {
               >
                 {t("columns.date")}
               </th>
-              {MONEY_COLUMNS.map((column) => (
+              {SCHEDULE_MONEY_COLUMNS.map((column) => (
                 <th
                   key={column}
                   scope="col"
@@ -97,7 +88,7 @@ export function AmortizationTable({ rows, currency }: AmortizationTableProps) {
                 <td className="px-3 py-1.5 whitespace-nowrap text-slate-800">
                   {formatYearMonth(row)}
                 </td>
-                {MONEY_COLUMNS.map((column) => (
+                {SCHEDULE_MONEY_COLUMNS.map((column) => (
                   <td
                     key={column}
                     className="px-3 py-1.5 text-right whitespace-nowrap text-slate-800"

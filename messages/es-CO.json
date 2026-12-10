@@ -289,6 +289,15 @@
     },
     "showing": "Mostrando {shown} de {total} cuotas",
     "showMore": "Mostrar {count} cuotas más",
-    "showAll": "Mostrar todas"
+    "showAll": "Mostrar todas",
+    "export": {
+      "label": "Descargar la tabla completa",
+      "csv": "Descargar CSV",
+      "excel": "Descargar Excel",
+      "preparing": "Preparando el archivo de Excel…",
+      "error": "No se pudo crear el archivo. Inténtalo de nuevo.",
+      "fileName": "tabla-de-amortizacion",
+      "sheetName": "Tabla de amortización"
+    }
   }
 }

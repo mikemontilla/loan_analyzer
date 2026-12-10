@@ -27,7 +27,12 @@ export interface MoneyFormatOptions {
   fractionDigits?: number;
 }
 
-/** REQ-004: the single function that rounds money for display. */
+/** REQ-004: money rounded the way it is shown, as a number for exported files. */
+export function roundMoney(amount: Decimal, currency: CurrencyCode): number {
+  return rounded(amount, CURRENCIES[currency].fractionDigits);
+}
+
+/** REQ-004: the single function that formats money for display. */
 export function formatMoney(
   amount: Decimal,
   currency: CurrencyCode,

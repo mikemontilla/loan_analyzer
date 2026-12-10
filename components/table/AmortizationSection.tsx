@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { memo } from "react";
 import type { CurrencyCode, ScheduleRow } from "@/lib/finance";
 import { AmortizationTable } from "./AmortizationTable";
+import { ExportButtons } from "./ExportButtons";
 
 interface AmortizationSectionProps {
   rows: ScheduleRow[];
@@ -27,6 +28,7 @@ export const AmortizationSection = memo(function AmortizationSection({
         </h2>
         <p className="text-sm text-slate-700">{t("subtitle")}</p>
       </div>
+      <ExportButtons rows={rows} currency={currency} />
       <AmortizationTable rows={rows} currency={currency} />
     </section>
   );
