@@ -80,6 +80,7 @@
   },
   "results": {
     "title": "Resultados",
+    "updating": "Actualizando resultados…",
     "empty": "Completa el monto, la tasa y el plazo para ver los resultados.",
     "summary": {
       "installment": "Cuota mensual",

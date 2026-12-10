@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { memo } from "react";
 import type { LoanAnalysis, LoanInput, SimulationConfig } from "@/lib/finance";
 import { RateEquivalences } from "./RateEquivalences";
 import { SavingsBanner } from "./SavingsBanner";
@@ -12,22 +13,25 @@ interface ResultsPanelProps {
   analysis: LoanAnalysis | null;
   input: LoanInput | null;
   config: SimulationConfig;
-  isUpdating: boolean;
 }
 
-export function ResultsPanel({ analysis, input, config, isUpdating }: ResultsPanelProps) {
+/** Memoized: typing re-renders the form, not the results, until the analysis changes (REQ-029) */
+export const ResultsPanel = memo(function ResultsPanel({
+  analysis,
+  input,
+  config,
+}: ResultsPanelProps) {
   const t = useTranslations("results");
   return (
     <section
       aria-labelledby="results-title"
-      aria-busy={isUpdating}
       className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
     >
       <h2 id="results-title" className="text-xl font-semibold text-slate-900">
         {t("title")}
       </h2>
       {analysis && input ? (
-        <div className={`flex flex-col gap-5 transition-opacity ${isUpdating ? "opacity-60" : ""}`}>
+        <div className="flex flex-col gap-5">
           {analysis.usuryExceeded && config.usuryRate && (
             <UsuryAlert
               effectiveAnnualRate={analysis.rates.effectiveAnnualRate}
@@ -51,4 +55,4 @@ export function ResultsPanel({ analysis, input, config, isUpdating }: ResultsPan
       )}
     </section>
   );
-}
+});
