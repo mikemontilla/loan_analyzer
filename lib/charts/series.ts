@@ -142,3 +142,46 @@ export function toMonthlyPaymentSeries(
     };
   });
 }
+
+// Percentage views: the same series as shares (0 to 1) of a base, so the chart reads in %
+
+/** A zero base (an interest-free loan) stays at 0 instead of dividing by zero */
+const shareOf = (value: number, base: number) => (base === 0 ? 0 : value / base);
+
+// REQ-022: each bar as 100% of what was paid in that installment or year
+export function toCompositionShares(series: CompositionSeries): CompositionSeries {
+  return {
+    grouping: series.grouping,
+    points: series.points.map((point) => {
+      const total = point.interest + point.principal + point.monthlyExpenses;
+      return {
+        key: point.key,
+        interest: shareOf(point.interest, total),
+        principal: shareOf(point.principal, total),
+        monthlyExpenses: shareOf(point.monthlyExpenses, total),
+      };
+    }),
+  };
+}
+
+// REQ-023: what is still owed as a share of what was borrowed
+export function toBalanceShares(series: BalanceSeries): BalanceSeries {
+  const base = series.points[0]?.balance ?? 0;
+  const share = (point: BalancePoint) => ({
+    period: point.period,
+    balance: shareOf(point.balance, base),
+  });
+  return { points: series.points.map(share), payments: series.payments.map(share) };
+}
+
+// REQ-023: interest paid so far as a share of all the loan's interest, 100% at the last installment
+export function toCumulativeInterestShares(
+  series: CumulativeInterestSeries,
+): CumulativeInterestSeries {
+  const base = series.points.at(-1)?.interest ?? 0;
+  const share = (point: CumulativeInterestPoint) => ({
+    period: point.period,
+    interest: shareOf(point.interest, base),
+  });
+  return { points: series.points.map(share), payments: series.payments.map(share) };
+}

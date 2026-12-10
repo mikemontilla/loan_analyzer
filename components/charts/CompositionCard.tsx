@@ -1,15 +1,17 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useChartUnit } from "@/hooks/useChartUnit";
 import { useDurationFormat } from "@/hooks/useDurationFormat";
 import { useMemo } from "react";
 import { Decimal, type CurrencyCode, type LoanAnalysis } from "@/lib/finance";
-import { toCompositionSeries } from "@/lib/charts/series";
+import { toCompositionSeries, toCompositionShares } from "@/lib/charts/series";
 import { CHART_COLORS } from "@/lib/charts/palette";
-import { formatCompactMoney, formatMoney, formatPercent } from "@/lib/format/format";
+import { formatMoney, formatPercent } from "@/lib/format/format";
 import { ChartCard } from "./ChartCard";
 import type { ExplainerItem } from "./ChartExplainer";
 import { CompositionChart, type CompositionBar } from "./CompositionChart";
+import { UnitToggle } from "./UnitToggle";
 
 interface CompositionCardProps {
   analysis: LoanAnalysis;
@@ -23,8 +25,10 @@ export function CompositionCard({ analysis, currency }: CompositionCardProps) {
   const duration = useDurationFormat();
   const rows = analysis.amortizationSchedule;
   const series = useMemo(() => toCompositionSeries(rows), [rows]);
+  const shares = useMemo(() => toCompositionShares(series), [series]);
+  const unit = useChartUnit(currency);
+  const shown = unit.percent ? shares : series;
   const money = (value: Decimal | number) => formatMoney(new Decimal(value), currency);
-  const axisMoney = (value: number) => formatCompactMoney(new Decimal(value), currency);
   const byYear = series.grouping === "year";
   const keyLabel = (key: number) =>
     byYear ? t("year", { year: key }) : t("installment", { period: key });
@@ -44,9 +48,9 @@ export function CompositionCard({ analysis, currency }: CompositionCardProps) {
 
   const table = {
     columns: [byYear ? tc("yearColumn") : tc("installmentColumn"), ...bars.map((bar) => bar.name)],
-    rows: series.points.map((point) => [
+    rows: shown.points.map((point) => [
       String(point.key),
-      ...bars.map((bar) => money(point[bar.dataKey])),
+      ...bars.map((bar) => unit.format(point[bar.dataKey])),
     ]),
   };
 
@@ -87,7 +91,12 @@ export function CompositionCard({ analysis, currency }: CompositionCardProps) {
   return (
     <ChartCard
       title={tc("title")}
-      subtitle={byYear ? tc("subtitleYear") : tc("subtitleInstallment")}
+      subtitle={
+        byYear
+          ? tc(unit.percent ? "subtitleYearPercent" : "subtitleYear")
+          : tc(unit.percent ? "subtitleInstallmentPercent" : "subtitleInstallment")
+      }
+      controls={<UnitToggle value={unit.unit} onChange={unit.setUnit} />}
       legend={bars.map((bar) => ({ label: bar.name, color: bar.color, shape: "rect" }))}
       table={table}
       explainer={explainer}
@@ -95,11 +104,12 @@ export function CompositionCard({ analysis, currency }: CompositionCardProps) {
       <CompositionChart
         label={tc("title")}
         description={t("keyboardHint")}
-        series={series}
+        series={shown}
         bars={bars}
         keyLabel={keyLabel}
-        axisMoney={axisMoney}
-        money={(value) => money(value)}
+        axisFormat={unit.axisFormat}
+        format={unit.format}
+        shareScale={unit.percent}
       />
     </ChartCard>
   );

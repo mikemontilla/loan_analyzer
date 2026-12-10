@@ -3,6 +3,7 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { CompositionSeries } from "@/lib/charts/series";
 import { CHART_COLORS, CHART_HEIGHT, MAX_BAR_SIZE } from "@/lib/charts/palette";
+import { SHARE_TICKS } from "@/lib/charts/ticks";
 import { ChartTooltip } from "./ChartTooltip";
 
 export interface CompositionBar {
@@ -18,8 +19,10 @@ interface CompositionChartProps {
   series: CompositionSeries;
   bars: CompositionBar[];
   keyLabel: (key: number) => string;
-  axisMoney: (value: number) => string;
-  money: (value: number) => string;
+  axisFormat: (value: number) => string;
+  format: (value: number) => string;
+  /** Shares from 0 to 1 instead of money: the axis runs from 0% to 100% */
+  shareScale?: boolean;
 }
 
 const TOP_RADIUS: [number, number, number, number] = [4, 4, 0, 0];
@@ -31,8 +34,9 @@ export function CompositionChart({
   series,
   bars,
   keyLabel,
-  axisMoney,
-  money,
+  axisFormat,
+  format,
+  shareScale = false,
 }: CompositionChartProps) {
   return (
     <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
@@ -51,7 +55,9 @@ export function CompositionChart({
           minTickGap={8}
         />
         <YAxis
-          tickFormatter={axisMoney}
+          tickFormatter={axisFormat}
+          domain={shareScale ? [0, 1] : undefined}
+          ticks={shareScale ? SHARE_TICKS : undefined}
           axisLine={false}
           tickLine={false}
           width={72}
@@ -59,7 +65,7 @@ export function CompositionChart({
         />
         <Tooltip
           cursor={{ fill: CHART_COLORS.grid, fillOpacity: 0.5 }}
-          content={(props) => <ChartTooltip {...props} title={keyLabel} format={money} />}
+          content={(props) => <ChartTooltip {...props} title={keyLabel} format={format} />}
         />
         {bars.map((bar, index) => (
           <Bar

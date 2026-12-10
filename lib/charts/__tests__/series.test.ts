@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { analyzeLoan, Decimal, savingsByTiming, type ExtraPayment } from "@/lib/finance";
 import { case1Input } from "@/lib/finance/__tests__/helpers";
 import {
+  toBalanceShares,
+  toCompositionShares,
+  toCumulativeInterestShares,
   toBalanceSeries,
   toCompositionSeries,
   toCumulativeInterestSeries,
@@ -128,5 +131,50 @@ describe("toMonthlyPaymentSeries", () => {
     const monthlyFactor = 1.05 ** (1 / 12);
     expect(series[0].today).toBeCloseTo(series[0].nominal / monthlyFactor, 4);
     expect(series[239].today).toBeCloseTo(series[239].nominal / 1.05 ** 20, 2);
+  });
+});
+
+describe("percentage views", () => {
+  const rows = analyzeLoan(case1Input(), config).amortizationSchedule;
+  const withExtra = analyzeLoan(
+    case1Input({ extraPayments: [case2Extra] }),
+    config,
+  ).amortizationSchedule;
+
+  it("REQ-022 case 1: each bar splits 100% between interest and principal", () => {
+    const { grouping, points } = toCompositionShares(toCompositionSeries(rows));
+    expect(grouping).toBe("year");
+    for (const point of points) {
+      expect(point.interest + point.principal + point.monthlyExpenses).toBeCloseTo(1, 12);
+    }
+    expect(points[0].interest).toBeCloseTo(0.92268, 5);
+    expect(points[19].principal).toBeCloseTo(0.93215, 5);
+  });
+
+  it("REQ-023 case 2: the balance falls from 100% of the loan to 0%, marks included", () => {
+    const series = toBalanceSeries(withExtra);
+    const shares = toBalanceShares(series);
+    expect(shares.points[0].balance).toBe(1);
+    expect(shares.points.at(-1)!.balance).toBeCloseTo(0, 12);
+    expect(shares.payments).toEqual([
+      { period: 12, balance: series.payments[0].balance / 100_000_000 },
+    ]);
+  });
+
+  it("REQ-023 case 2: the interest paid reaches exactly 100% in the last installment", () => {
+    const series = toCumulativeInterestSeries(withExtra);
+    const shares = toCumulativeInterestShares(series);
+    expect(shares.points[0].interest).toBe(0);
+    expect(shares.points.at(-1)).toEqual({ period: 172, interest: 1 });
+    expect(shares.payments[0].interest).toBeCloseTo(series.payments[0].interest / 112_798_277, 6);
+  });
+
+  it("REQ-023: a loan without interest stays at 0% instead of dividing by zero", () => {
+    const free = analyzeLoan(
+      case1Input({ rate: { value: new Decimal(0), type: "effectiveAnnual" } }),
+      config,
+    ).amortizationSchedule;
+    const { points } = toCumulativeInterestShares(toCumulativeInterestSeries(free));
+    expect(points.every((point) => point.interest === 0)).toBe(true);
   });
 });

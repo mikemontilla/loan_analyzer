@@ -11,7 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { CHART_COLORS, CHART_HEIGHT } from "@/lib/charts/palette";
-import { installmentTicks } from "@/lib/charts/ticks";
+import { installmentTicks, SHARE_TICKS } from "@/lib/charts/ticks";
 import { ChartTooltip } from "./ChartTooltip";
 
 export interface ChartLine<K extends string> {
@@ -35,11 +35,13 @@ interface LinesChartProps<K extends string> {
   lines: ChartLine<K>[];
   marks?: ChartMark[];
   periodLabel: (period: number) => string;
-  axisMoney: (value: number) => string;
-  money: (value: number) => string;
+  axisFormat: (value: number) => string;
+  format: (value: number) => string;
+  /** Shares from 0 to 1 instead of money: the axis runs from 0% to 100% */
+  shareScale?: boolean;
 }
 
-/** One or two money lines over the installments, sharing one axis and one readout, with optional marks. */
+/** One or two lines over the installments, sharing one axis and one readout, with optional marks. */
 export function LinesChart<K extends string>({
   label,
   description,
@@ -47,8 +49,9 @@ export function LinesChart<K extends string>({
   lines,
   marks = [],
   periodLabel,
-  axisMoney,
-  money,
+  axisFormat,
+  format,
+  shareScale = false,
 }: LinesChartProps<K>) {
   return (
     <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
@@ -69,7 +72,9 @@ export function LinesChart<K extends string>({
           tick={{ fill: CHART_COLORS.tick, fontSize: 12 }}
         />
         <YAxis
-          tickFormatter={axisMoney}
+          tickFormatter={axisFormat}
+          domain={shareScale ? [0, 1] : undefined}
+          ticks={shareScale ? SHARE_TICKS : undefined}
           axisLine={false}
           tickLine={false}
           width={72}
@@ -77,7 +82,7 @@ export function LinesChart<K extends string>({
         />
         <Tooltip
           cursor={{ stroke: CHART_COLORS.axis }}
-          content={(props) => <ChartTooltip {...props} title={periodLabel} format={money} />}
+          content={(props) => <ChartTooltip {...props} title={periodLabel} format={format} />}
         />
         {lines.map((line) => (
           <Line

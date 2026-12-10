@@ -167,8 +167,8 @@ export function TimingCard({ analysis, input, config }: TimingCardProps) {
         data={series}
         lines={lines}
         periodLabel={(period) => t("tooltipTitle", { period })}
-        axisMoney={(value) => formatCompactMoney(new Decimal(value), config.currency)}
-        money={(value) => money(value)}
+        axisFormat={(value) => formatCompactMoney(new Decimal(value), config.currency)}
+        format={(value) => money(value)}
       />
     </ChartCard>
   );

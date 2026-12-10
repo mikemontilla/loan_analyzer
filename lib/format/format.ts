@@ -69,6 +69,15 @@ export function formatCompactMoney(amount: Decimal, currency: CurrencyCode): str
 }
 
 /** Formats a decimal rate (0.14) as a percentage ("14%"). */
+/** REQ-022/023: a chart share (0 to 1), with one decimal only when it has one: "92,3%", "100%". */
+export function formatShare(share: number): string {
+  return formatter("share", APP_LOCALE, {
+    style: "percent",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  }).format(share);
+}
+
 export function formatPercent(rate: Decimal, decimals = 2): string {
   const options = {
     style: "percent",

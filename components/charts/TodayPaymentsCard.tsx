@@ -77,8 +77,8 @@ export function TodayPaymentsCard({ analysis, inflation, currency }: TodayPaymen
         data={series}
         lines={lines}
         periodLabel={(period) => tCharts("installment", { period })}
-        axisMoney={(value) => formatCompactMoney(new Decimal(value), currency)}
-        money={(value) => money(value)}
+        axisFormat={(value) => formatCompactMoney(new Decimal(value), currency)}
+        format={(value) => money(value)}
       />
     </ChartCard>
   );

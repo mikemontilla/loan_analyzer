@@ -185,6 +185,8 @@
       "title": "¿A dónde va tu cuota?",
       "subtitleYear": "Intereses, capital y gastos mensuales que pagas en cada año del crédito.",
       "subtitleInstallment": "Intereses, capital y gastos mensuales que pagas en cada cuota.",
+      "subtitleYearPercent": "Qué parte de lo que pagas en cada año del crédito va a intereses, capital y gastos mensuales.",
+      "subtitleInstallmentPercent": "Qué parte de cada cuota va a intereses, capital y gastos mensuales.",
       "interest": "Intereses",
       "principal": "Capital",
       "monthlyExpenses": "Gastos mensuales",
@@ -200,6 +202,7 @@
     "balance": {
       "title": "Cuánto debes en cada cuota",
       "subtitle": "Saldo pendiente después de cada cuota.",
+      "subtitlePercent": "Lo que aún debes después de cada cuota, como porcentaje del monto prestado.",
       "balance": "Saldo",
       "installmentColumn": "Cuota",
       "slowStart": "Al inicio el saldo baja despacio porque casi toda la cuota se va en intereses: después de la cuota {period} ({time}), a mitad del plazo, todavía debes {balance} de los {principal} que te prestaron.",
@@ -209,6 +212,7 @@
     "interest": {
       "title": "¿Cuántos intereses llevas pagados?",
       "subtitle": "Intereses acumulados después de cada cuota.",
+      "subtitlePercent": "Intereses pagados hasta cada cuota, como porcentaje del total de intereses del crédito.",
       "line": "Intereses pagados",
       "installmentColumn": "Cuota",
       "total": "En total pagas {total} de intereses en {count, plural, one {# cuota} other {# cuotas}} ({time}).",
@@ -252,7 +256,12 @@
       "lateSaving": "Por eso el ahorro de un abono tardío vale todavía menos en pesos de hoy."
     },
     "keyboardHint": "Usa las flechas izquierda y derecha para recorrer los valores.",
-    "paymentsMarked": "Los puntos marcan tus abonos."
+    "paymentsMarked": "Los puntos marcan tus abonos.",
+    "unit": {
+      "label": "Mostrar en",
+      "money": "Pesos",
+      "percent": "Porcentaje"
+    }
   },
   "duration": {
     "years": "{years, plural, one {# año} other {# años}}",

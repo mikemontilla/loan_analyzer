@@ -1,14 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useChartUnit } from "@/hooks/useChartUnit";
 import { useDurationFormat } from "@/hooks/useDurationFormat";
 import { useMemo } from "react";
 import { Decimal, MONTHS_PER_YEAR, type CurrencyCode, type LoanAnalysis } from "@/lib/finance";
-import { toBalanceSeries } from "@/lib/charts/series";
+import { toBalanceSeries, toBalanceShares } from "@/lib/charts/series";
 import { CHART_COLORS } from "@/lib/charts/palette";
-import { formatCompactMoney, formatMoney } from "@/lib/format/format";
+import { formatMoney } from "@/lib/format/format";
 import { ChartCard } from "./ChartCard";
 import { LinesChart, type ChartLine } from "./LinesChart";
+import { UnitToggle } from "./UnitToggle";
 
 interface BalanceCardProps {
   analysis: LoanAnalysis;
@@ -26,6 +28,9 @@ export function BalanceCard({ analysis, termMonths, currency }: BalanceCardProps
   const duration = useDurationFormat();
   const rows = analysis.amortizationSchedule;
   const series = useMemo(() => toBalanceSeries(rows), [rows]);
+  const shares = useMemo(() => toBalanceShares(series), [series]);
+  const unit = useChartUnit(currency);
+  const shown = unit.percent ? shares : series;
   const money = (value: Decimal | number) => formatMoney(new Decimal(value), currency);
   const lines: ChartLine<"balance">[] = [
     { dataKey: "balance", name: tb("balance"), color: BALANCE_COLOR },
@@ -34,14 +39,14 @@ export function BalanceCard({ analysis, termMonths, currency }: BalanceCardProps
   const { summary, baselineSummary } = analysis;
 
   // One row per year keeps the table readable; the chart has every installment
-  const yearly = series.points.filter(
+  const yearly = shown.points.filter(
     (point) =>
       point.period > 0 &&
       (point.period % MONTHS_PER_YEAR === 0 || point.period === summary.lastPeriod),
   );
   const table = {
     columns: [tb("installmentColumn"), tb("balance")],
-    rows: yearly.map((point) => [String(point.period), money(point.balance)]),
+    rows: yearly.map((point) => [String(point.period), unit.format(point.balance)]),
   };
 
   const paragraphs: string[] = [];
@@ -75,23 +80,30 @@ export function BalanceCard({ analysis, termMonths, currency }: BalanceCardProps
   return (
     <ChartCard
       title={tb("title")}
-      subtitle={hasPayments ? `${tb("subtitle")} ${t("paymentsMarked")}` : tb("subtitle")}
+      subtitle={[
+        tb(unit.percent ? "subtitlePercent" : "subtitle"),
+        hasPayments && t("paymentsMarked"),
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      controls={<UnitToggle value={unit.unit} onChange={unit.setUnit} />}
       table={table}
       explainer={paragraphs.length > 0 ? [{ paragraphs }] : []}
     >
       <LinesChart
         label={tb("title")}
         description={t("keyboardHint")}
-        data={series.points}
+        data={shown.points}
         lines={lines}
-        marks={series.payments.map((payment) => ({
+        marks={shown.payments.map((payment) => ({
           period: payment.period,
           value: payment.balance,
           color: BALANCE_COLOR,
         }))}
         periodLabel={(period) => t("installment", { period })}
-        axisMoney={(value) => formatCompactMoney(new Decimal(value), currency)}
-        money={(value) => money(value)}
+        axisFormat={unit.axisFormat}
+        format={unit.format}
+        shareScale={unit.percent}
       />
     </ChartCard>
   );

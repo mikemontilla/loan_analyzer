@@ -12,3 +12,6 @@ export function installmentTicks(min: number, max: number): number[] {
   for (let tick = Math.ceil(min / step) * step; tick <= max; tick += step) ticks.push(tick);
   return ticks;
 }
+
+/** 0%, 25%, 50%, 75% and 100% for charts drawn as shares */
+export const SHARE_TICKS = [0, 0.25, 0.5, 0.75, 1];

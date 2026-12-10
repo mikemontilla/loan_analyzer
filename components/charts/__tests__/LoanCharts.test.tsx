@@ -142,3 +142,37 @@ describe("Cumulative interest chart", () => {
     expect(card.queryByText("Sin abonos")).not.toBeInTheDocument();
   });
 });
+
+describe("Percentage view", () => {
+  async function tableInPercent(title: string) {
+    const user = await case1With();
+    const card = await chart(title);
+    const pesos = card.getByRole("radio", { name: "Pesos" });
+    expect(pesos).toBeChecked();
+    await user.click(card.getByRole("radio", { name: "Porcentaje" }));
+    await user.click(card.getByRole("button", { name: "Ver como tabla" }));
+    const [header, ...rows] = within(card.getByRole("table")).getAllByRole("row");
+    const cells = (row: HTMLElement) =>
+      within(row)
+        .getAllByRole(row === header ? "columnheader" : "cell")
+        .map((cell) => text(cell));
+    return { header: cells(header), row: (index: number) => cells(rows[index]) };
+  }
+
+  it("REQ-022 case 1: the composition shows the share of interest and principal in each year", async () => {
+    const table = await tableInPercent("¿A dónde va tu cuota?");
+    expect(table.row(0)).toEqual(["1", "92,3%", "7,7%"]);
+    expect(table.row(19)).toEqual(["20", "6,8%", "93,2%"]);
+  });
+
+  it("REQ-023 case 1: the balance shows the share of the loan still owed", async () => {
+    const table = await tableInPercent(BALANCE);
+    expect(table.row(9)).toEqual(["120", "78,8%"]);
+    expect(table.row(19)).toEqual(["240", "0%"]);
+  });
+
+  it("REQ-023 case 1: the interest paid so far reaches 100% in the last installment", async () => {
+    const table = await tableInPercent(INTEREST);
+    expect(table.row(19)).toEqual(["240", "100%"]);
+  });
+});
