@@ -201,12 +201,20 @@
       "title": "Cuánto debes en cada cuota",
       "subtitle": "Saldo pendiente después de cada cuota.",
       "balance": "Saldo",
-      "withExtra": "Con abonos",
-      "withoutExtra": "Sin abonos",
       "installmentColumn": "Cuota",
       "slowStart": "Al inicio el saldo baja despacio porque casi toda la cuota se va en intereses: después de la cuota {period}, a mitad del plazo, todavía debes {balance} de los {principal} que te prestaron.",
       "paidOff": "Con tus abonos, el saldo llega a {zero} en la cuota {period} en lugar de la {baselinePeriod}.",
-      "paidOffOnTime": "Con tus abonos, el saldo baja más rápido y la cuota es menor, aunque terminas en la misma cuota {period}.",
+      "paidOffOnTime": "Con tus abonos, el saldo baja más rápido y la cuota es menor, aunque terminas en la misma cuota {period}."
+    },
+    "interest": {
+      "title": "¿Cuántos intereses llevas pagados?",
+      "subtitle": "Intereses acumulados después de cada cuota.",
+      "line": "Intereses pagados",
+      "installmentColumn": "Cuota",
+      "total": "En total pagas {total} de intereses en {count, plural, one {# cuota} other {# cuotas}}.",
+      "half": "En la cuota {period} ya pagaste la mitad de esos intereses, cuando apenas llevas el {share} de las cuotas.",
+      "why": "La curva sube rápido al inicio y se aplana al final: el interés de cada cuota se calcula sobre lo que debes, y lo que debes baja cuota a cuota.",
+      "afterPayments": "Después de cada abono la curva sube más despacio: debes menos, así que cada cuota trae menos intereses.",
       "modesQuestion": "¿Reducir el plazo o reducir la cuota?",
       "modes": "Con los mismos abonos, reducir el plazo ahorra {termSaved} en intereses. Reducir la cuota ahorra {installmentSaved} y baja tu cuota a {installment}.",
       "modesWithoutInstallment": "Con los mismos abonos, reducir el plazo ahorra {termSaved} en intereses y reducir la cuota ahorra {installmentSaved}.",
@@ -243,6 +251,7 @@
       "total": "En total pagas {total}; en pesos de hoy, {totalToday}.",
       "lateSaving": "Por eso el ahorro de un abono tardío vale todavía menos en pesos de hoy."
     },
-    "keyboardHint": "Usa las flechas izquierda y derecha para recorrer los valores."
+    "keyboardHint": "Usa las flechas izquierda y derecha para recorrer los valores.",
+    "paymentsMarked": "Los puntos marcan tus abonos."
   }
 }

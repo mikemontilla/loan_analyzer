@@ -2,7 +2,6 @@ import {
   Decimal,
   MONTHS_PER_YEAR,
   monthlyDiscountFactor,
-  type LoanAnalysis,
   type ScheduleRow,
   type TimingPoint,
 } from "@/lib/finance";
@@ -57,37 +56,54 @@ export function toCompositionSeries(
 
 export interface BalancePoint {
   period: number;
-  /** null once the loan with extra payments is paid off, so its line stops there */
-  withExtra: number | null;
-  withoutExtra: number;
+  balance: number;
 }
 
 export interface BalanceSeries {
+  /** Starts at installment 0 with the full principal owed */
   points: BalancePoint[];
   /** Where an extra payment was applied: the balance right after it */
-  payments: { period: number; balance: number }[];
+  payments: BalancePoint[];
 }
 
-// REQ-023: the debt over time, with and without extra payments
-export function toBalanceSeries(analysis: LoanAnalysis): BalanceSeries {
-  const { amortizationSchedule: rows, baselineSchedule: baseline } = analysis;
-  const opening = (baseline[0]?.openingBalance ?? new Decimal(0)).toNumber();
-  const withExtraStart = (rows[0]?.openingBalance ?? new Decimal(0)).toNumber();
-  const byPeriod = new Map(rows.map((row) => [row.period, row]));
-  const points: BalancePoint[] = [{ period: 0, withExtra: withExtraStart, withoutExtra: opening }];
-  for (const row of baseline) {
-    points.push({
-      period: row.period,
-      withExtra: byPeriod.get(row.period)?.closingBalance.toNumber() ?? null,
-      withoutExtra: row.closingBalance.toNumber(),
-    });
+// REQ-023: what is still owed after each installment of this loan
+export function toBalanceSeries(rows: ScheduleRow[]): BalanceSeries {
+  const opening = (rows[0]?.openingBalance ?? new Decimal(0)).toNumber();
+  const points: BalancePoint[] = [{ period: 0, balance: opening }];
+  const payments: BalancePoint[] = [];
+  for (const row of rows) {
+    const point = { period: row.period, balance: row.closingBalance.toNumber() };
+    points.push(point);
+    if (row.extraPayment.greaterThan(0)) payments.push(point);
   }
-  return {
-    points,
-    payments: rows
-      .filter((row) => row.extraPayment.greaterThan(0))
-      .map((row) => ({ period: row.period, balance: row.closingBalance.toNumber() })),
-  };
+  return { points, payments };
+}
+
+export interface CumulativeInterestPoint {
+  period: number;
+  /** Interest paid from the first installment up to this one */
+  interest: number;
+}
+
+export interface CumulativeInterestSeries {
+  /** Starts at installment 0 with nothing paid, so the line rises from the origin */
+  points: CumulativeInterestPoint[];
+  /** Where an extra payment was applied, placed on the line */
+  payments: CumulativeInterestPoint[];
+}
+
+// REQ-023: interest paid so far after each installment of this loan
+export function toCumulativeInterestSeries(rows: ScheduleRow[]): CumulativeInterestSeries {
+  const points: CumulativeInterestPoint[] = [{ period: 0, interest: 0 }];
+  const payments: CumulativeInterestPoint[] = [];
+  let total = new Decimal(0);
+  for (const row of rows) {
+    total = total.plus(row.interest);
+    const point = { period: row.period, interest: total.toNumber() };
+    points.push(point);
+    if (row.extraPayment.greaterThan(0)) payments.push(point);
+  }
+  return { points, payments };
 }
 
 export interface TimingSeriesPoint {

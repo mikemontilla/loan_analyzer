@@ -51,26 +51,88 @@ describe("Installment composition chart", () => {
   });
 });
 
+const BALANCE = "Cuánto debes en cada cuota";
+
 describe("Balance chart", () => {
-  it("REQ-023/026 case 1: without extra payments explains how slowly the balance falls at first", async () => {
+  it("REQ-023/026 case 1: explains how slowly the balance falls at first", async () => {
     await case1With();
-    const card = await chart("Cuánto debes en cada cuota");
+    const card = await chart(BALANCE);
     expect(text(card.getByRole("note", { name: "¿Qué significa esto?" }))).toContain(
       "después de la cuota 120, a mitad del plazo, todavía debes $ 78.756.045 de los $ 100.000.000 que te prestaron.",
     );
+    expect(card.queryByText(/Los puntos marcan tus abonos/)).not.toBeInTheDocument();
   });
 
-  it("REQ-023/026 case 2: compares paying off with and without extra payments and both payment modes", async () => {
+  it("REQ-023/026 case 2: draws only this loan, marks the extra payment and says when it is paid off", async () => {
     await case1With([{ amount: "10000000", startPeriod: "12" }]);
-    const card = await chart("Cuánto debes en cada cuota");
-    const explainer = text(card.getByRole("note", { name: "¿Qué significa esto?" }));
-    expect(explainer).toContain(
+    const card = await chart(BALANCE);
+    expect(card.getByText(/Los puntos marcan tus abonos/)).toBeInTheDocument();
+    expect(text(card.getByRole("note", { name: "¿Qué significa esto?" }))).toContain(
       "Con tus abonos, el saldo llega a $ 0 en la cuota 172 en lugar de la 240.",
     );
+    expect(card.queryByText("Sin abonos")).not.toBeInTheDocument();
+  });
+
+  it("REQ-035 case 1: the table view lists the balance at the end of each year", async () => {
+    const user = await case1With();
+    const card = await chart(BALANCE);
+    await user.click(card.getByRole("button", { name: "Ver como tabla" }));
+    const [header, ...rows] = within(card.getByRole("table")).getAllByRole("row");
+    expect(
+      within(header)
+        .getAllByRole("columnheader")
+        .map((cell) => cell.textContent),
+    ).toEqual(["Cuota", "Saldo"]);
+    expect(rows).toHaveLength(20);
+    expect(
+      within(rows[9])
+        .getAllByRole("cell")
+        .map((cell) => text(cell)),
+    ).toEqual(["120", "$ 78.756.045"]);
+  });
+});
+
+const INTEREST = "¿Cuántos intereses llevas pagados?";
+
+describe("Cumulative interest chart", () => {
+  it("REQ-023/026 case 1: explains with the user's numbers that half the interest is paid early", async () => {
+    await case1With();
+    const card = await chart(INTEREST);
+    const explainer = text(card.getByRole("note", { name: "¿Qué significa esto?" }));
+    expect(explainer).toContain("En total pagas $ 184.169.079 de intereses en 240 cuotas.");
+    expect(explainer).toContain(
+      "En la cuota 89 ya pagaste la mitad de esos intereses, cuando apenas llevas el 37% de las cuotas.",
+    );
+    expect(card.queryByText(/Los puntos marcan tus abonos/)).not.toBeInTheDocument();
+  });
+
+  it("REQ-035 case 1: the table view lists the interest paid so far at the end of each year", async () => {
+    const user = await case1With();
+    const card = await chart(INTEREST);
+    await user.click(card.getByRole("button", { name: "Ver como tabla" }));
+    const [header, ...rows] = within(card.getByRole("table")).getAllByRole("row");
+    expect(
+      within(header)
+        .getAllByRole("columnheader")
+        .map((cell) => cell.textContent),
+    ).toEqual(["Cuota", "Intereses pagados"]);
+    expect(rows).toHaveLength(20);
+    expect(
+      within(rows[19])
+        .getAllByRole("cell")
+        .map((cell) => text(cell)),
+    ).toEqual(["240", "$ 184.169.079"]);
+  });
+
+  it("REQ-023/026 case 2: draws only this loan, marks the extra payment and compares both payment modes", async () => {
+    await case1With([{ amount: "10000000", startPeriod: "12" }]);
+    const card = await chart(INTEREST);
+    expect(card.getByText(/Los puntos marcan tus abonos/)).toBeInTheDocument();
+    const explainer = text(card.getByRole("note", { name: "¿Qué significa esto?" }));
+    expect(explainer).toContain("En total pagas $ 112.798.277 de intereses en 172 cuotas.");
     expect(explainer).toContain(
       "Con los mismos abonos, reducir el plazo ahorra $ 71.370.801 en intereses. Reducir la cuota ahorra $ 17.295.936 y baja tu cuota a $ 1.064.319.",
     );
-    expect(card.getByText("Con abonos")).toBeInTheDocument();
-    expect(card.getByText("Sin abonos")).toBeInTheDocument();
+    expect(card.queryByText("Sin abonos")).not.toBeInTheDocument();
   });
 });

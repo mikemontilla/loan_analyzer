@@ -4,6 +4,7 @@ import { case1Input } from "@/lib/finance/__tests__/helpers";
 import {
   toBalanceSeries,
   toCompositionSeries,
+  toCumulativeInterestSeries,
   toMonthlyPaymentSeries,
   toTimingSeries,
 } from "../series";
@@ -56,23 +57,51 @@ describe("toCompositionSeries", () => {
 });
 
 describe("toBalanceSeries", () => {
-  it("REQ-023: starts at the principal, follows both scenarios and stops the paid-off line", () => {
-    const analysis = analyzeLoan(case1Input({ extraPayments: [case2Extra] }), config);
-    const { points, payments } = toBalanceSeries(analysis);
-    expect(points[0]).toEqual({ period: 0, withExtra: 100_000_000, withoutExtra: 100_000_000 });
+  it("REQ-023 case 1: starts at the principal and ends at 0 in installment 240", () => {
+    const { points, payments } = toBalanceSeries(
+      analyzeLoan(case1Input(), config).amortizationSchedule,
+    );
+    expect(points[0]).toEqual({ period: 0, balance: 100_000_000 });
     expect(points).toHaveLength(241);
-    expect(points[172].withExtra).toBeCloseTo(0, 6);
-    expect(points[173].withExtra).toBeNull();
-    expect(points[240].withoutExtra).toBeCloseTo(0, 6);
-    expect(payments).toEqual([
-      { period: 12, balance: analysis.amortizationSchedule[11].closingBalance.toNumber() },
-    ]);
+    expect(points[240].balance).toBeCloseTo(0, 6);
+    expect(payments).toEqual([]);
   });
 
-  it("REQ-023: without extra payments there is a single line and no marks", () => {
-    const { points, payments } = toBalanceSeries(analyzeLoan(case1Input(), config));
-    expect(points.every((point) => point.withExtra === point.withoutExtra)).toBe(true);
+  it("REQ-023 case 2: follows this loan only, stops when it is paid off and marks each extra payment", () => {
+    const rows = analyzeLoan(
+      case1Input({ extraPayments: [case2Extra] }),
+      config,
+    ).amortizationSchedule;
+    const { points, payments } = toBalanceSeries(rows);
+    expect(points).toHaveLength(173);
+    expect(points[172].balance).toBeCloseTo(0, 6);
+    expect(payments).toEqual([{ period: 12, balance: rows[11].closingBalance.toNumber() }]);
+  });
+});
+
+describe("toCumulativeInterestSeries", () => {
+  it("REQ-023 case 1: starts at 0 and adds up to the total interest by installment 240", () => {
+    const { points, payments } = toCumulativeInterestSeries(
+      analyzeLoan(case1Input(), config).amortizationSchedule,
+    );
+    expect(points[0]).toEqual({ period: 0, interest: 0 });
+    expect(points).toHaveLength(241);
+    expect(points[240].interest).toBeCloseTo(184_169_079, -1);
+    expect(
+      points.every((point, index) => index === 0 || point.interest > points[index - 1].interest),
+    ).toBe(true);
     expect(payments).toEqual([]);
+  });
+
+  it("REQ-023 case 2: stops when the loan is paid off and marks each extra payment on the line", () => {
+    const rows = analyzeLoan(
+      case1Input({ extraPayments: [case2Extra] }),
+      config,
+    ).amortizationSchedule;
+    const { points, payments } = toCumulativeInterestSeries(rows);
+    expect(points).toHaveLength(173);
+    expect(points[172].interest).toBeCloseTo(112_798_277, -1);
+    expect(payments).toEqual([{ period: 12, interest: points[12].interest }]);
   });
 });
 

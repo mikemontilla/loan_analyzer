@@ -4,6 +4,7 @@ import {
   CartesianGrid,
   Line,
   LineChart,
+  ReferenceDot,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -19,23 +20,32 @@ export interface ChartLine<K extends string> {
   color: string;
 }
 
+/** A point drawn over a line, such as an extra payment */
+export interface ChartMark {
+  period: number;
+  value: number;
+  color: string;
+}
+
 interface LinesChartProps<K extends string> {
   /** Accessible name and keyboard hint of the chart's focusable surface */
   label: string;
   description: string;
   data: ({ period: number } & Partial<Record<K, number>>)[];
   lines: ChartLine<K>[];
+  marks?: ChartMark[];
   periodLabel: (period: number) => string;
   axisMoney: (value: number) => string;
   money: (value: number) => string;
 }
 
-/** One or two money lines over the installments, sharing one axis and one readout. */
+/** One or two money lines over the installments, sharing one axis and one readout, with optional marks. */
 export function LinesChart<K extends string>({
   label,
   description,
   data,
   lines,
+  marks = [],
   periodLabel,
   axisMoney,
   money,
@@ -78,6 +88,17 @@ export function LinesChart<K extends string>({
             strokeWidth={2}
             dot={false}
             isAnimationActive={false}
+          />
+        ))}
+        {marks.map((mark) => (
+          <ReferenceDot
+            key={mark.period}
+            x={mark.period}
+            y={mark.value}
+            r={5}
+            fill={mark.color}
+            stroke={CHART_COLORS.surface}
+            strokeWidth={2}
           />
         ))}
       </LineChart>
