@@ -144,7 +144,11 @@ function SimulatorSteps({ readsLink }: { readsLink: boolean }) {
         <ResultsPanel analysis={analysis} input={input} config={config} />
         {analysis && input && <LoanCharts analysis={analysis} input={input} config={config} />}
         {analysis && (
-          <AmortizationSection rows={analysis.amortizationSchedule} currency={config.currency} />
+          <AmortizationSection
+            rows={analysis.amortizationSchedule}
+            currency={config.currency}
+            inflation={config.inflationEnabled ? config.expectedInflation : undefined}
+          />
         )}
       </div>
       <UpdatingStatus active={isUpdating} />

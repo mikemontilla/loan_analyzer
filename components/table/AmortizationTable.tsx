@@ -2,8 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
-import type { CurrencyCode, ScheduleRow } from "@/lib/finance";
-import { SCHEDULE_MONEY_COLUMNS } from "@/lib/export/toRows";
+import type { CurrencyCode, Decimal, ScheduleRow } from "@/lib/finance";
+import { isMoneyColumn, moneyValue, scheduleColumns } from "@/lib/export/toRows";
 import { formatMoney, formatYearMonth } from "@/lib/format/format";
 
 /** Rows rendered at first and per "show more": five years keeps a 360-row table quick to draw */
@@ -12,10 +12,12 @@ export const ROWS_PER_BLOCK = 60;
 interface AmortizationTableProps {
   rows: ScheduleRow[];
   currency: CurrencyCode;
+  /** One per row when inflation is enabled: adds the payment in today's pesos (REQ-021) */
+  todayPayments?: Decimal[];
 }
 
 // REQ-027: every installment, shown in blocks so long loans stay fast
-export function AmortizationTable({ rows, currency }: AmortizationTableProps) {
+export function AmortizationTable({ rows, currency, todayPayments }: AmortizationTableProps) {
   const t = useTranslations("table");
   const captionId = useId();
   const regionRef = useRef<HTMLDivElement>(null);
@@ -23,6 +25,7 @@ export function AmortizationTable({ rows, currency }: AmortizationTableProps) {
   const restoreFocus = useRef(false);
   const shown = rows.slice(0, shownCount);
   const remaining = rows.length - shown.length;
+  const moneyColumns = scheduleColumns(todayPayments !== undefined).filter(isMoneyColumn);
 
   // The button just pressed can disappear; keep keyboard users on the table, not the page top
   useEffect(() => {
@@ -55,21 +58,21 @@ export function AmortizationTable({ rows, currency }: AmortizationTableProps) {
             <tr>
               <th
                 scope="col"
-                className="sticky left-0 z-30 bg-slate-100 px-3 py-2 text-left font-medium text-slate-700"
+                className="sticky left-0 z-30 bg-slate-100 px-3 py-2 text-left align-bottom font-medium text-slate-700"
               >
                 {t("columns.period")}
               </th>
               <th
                 scope="col"
-                className="px-3 py-2 text-left font-medium whitespace-nowrap text-slate-700"
+                className="px-3 py-2 text-left align-bottom font-medium whitespace-nowrap text-slate-700"
               >
                 {t("columns.date")}
               </th>
-              {SCHEDULE_MONEY_COLUMNS.map((column) => (
+              {moneyColumns.map((column) => (
                 <th
                   key={column}
                   scope="col"
-                  className="px-3 py-2 text-right font-medium whitespace-nowrap text-slate-700"
+                  className="px-3 py-2 text-right align-bottom font-medium text-slate-700"
                 >
                   {t(`columns.${column}`)}
                 </th>
@@ -77,7 +80,7 @@ export function AmortizationTable({ rows, currency }: AmortizationTableProps) {
             </tr>
           </thead>
           <tbody>
-            {shown.map((row) => (
+            {shown.map((row, index) => (
               <tr key={row.period} className="border-t border-slate-200">
                 <th
                   scope="row"
@@ -88,12 +91,12 @@ export function AmortizationTable({ rows, currency }: AmortizationTableProps) {
                 <td className="px-3 py-1.5 whitespace-nowrap text-slate-800">
                   {formatYearMonth(row)}
                 </td>
-                {SCHEDULE_MONEY_COLUMNS.map((column) => (
+                {moneyColumns.map((column) => (
                   <td
                     key={column}
                     className="px-3 py-1.5 text-right whitespace-nowrap text-slate-800"
                   >
-                    {formatMoney(row[column], currency)}
+                    {formatMoney(moneyValue(column, row, todayPayments?.[index]), currency)}
                   </td>
                 ))}
               </tr>

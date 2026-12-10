@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { analyzeLoan, Decimal } from "@/lib/finance";
+import { analyzeLoan, Decimal, paymentsInTodayPesos } from "@/lib/finance";
 import { case1Input } from "@/lib/finance/__tests__/helpers";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { ExportButtons } from "../ExportButtons";
@@ -37,9 +37,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function renderButtons() {
-  const analysis = analyzeLoan(CASE_8, { currency: "COP", inflationEnabled: false });
-  renderWithIntl(<ExportButtons rows={analysis.amortizationSchedule} currency="COP" />);
+function renderButtons(inflation?: Decimal) {
+  const rows = analyzeLoan(CASE_8, {
+    currency: "COP",
+    inflationEnabled: false,
+  }).amortizationSchedule;
+  const todayPayments = inflation && paymentsInTodayPesos(rows, inflation);
+  renderWithIntl(<ExportButtons rows={rows} currency="COP" todayPayments={todayPayments} />);
   return userEvent.setup();
 }
 
@@ -64,5 +68,12 @@ describe("ExportButtons", () => {
     expect(fileName).toBe("tabla-de-amortizacion.xlsx");
     expect(blob.type).toBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     expect(blob.size).toBeGreaterThan(0);
+  });
+
+  it("REQ-021/027: with inflation the CSV adds the payment in today's pesos", async () => {
+    const user = renderButtons(new Decimal("0.05"));
+    await user.click(screen.getByRole("button", { name: "Descargar CSV" }));
+    const header = (await downloads[0].blob.text()).split("\r\n")[0];
+    expect(header).toContain("Pago total;Pago total en pesos de hoy;Saldo final");
   });
 });

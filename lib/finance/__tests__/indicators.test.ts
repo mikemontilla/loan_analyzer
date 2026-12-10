@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { Decimal } from "../decimal";
-import { effectiveAnnualCost, presentValueTotals, summarizeSchedule } from "../indicators";
+import {
+  effectiveAnnualCost,
+  paymentsInTodayPesos,
+  presentValueTotals,
+  summarizeSchedule,
+} from "../indicators";
 import { buildAmortizationSchedule } from "../schedule";
 import { case1Input, expectWithinOnePeso } from "./helpers";
 
@@ -118,5 +123,26 @@ describe("presentValueTotals", () => {
     expect(today.totalPaid.minus(row.totalPayment.div(monthlyFactor)).abs().lessThan("1e-9")).toBe(
       true,
     );
+  });
+});
+
+describe("paymentsInTodayPesos", () => {
+  it("REQ-021/027 case 1 + 5% inflation: each total payment discounted by its month", () => {
+    const rows = buildAmortizationSchedule(case1Input());
+    const today = paymentsInTodayPesos(rows, new Decimal("0.05"));
+    expect(today).toHaveLength(240);
+    expectWithinOnePeso(today[0], "1179233.48");
+    expectWithinOnePeso(today[239], "446251.40");
+    // Adds up to the total paid in today's pesos shown in the cards
+    expectWithinOnePeso(
+      today.reduce((sum, value) => sum.plus(value), new Decimal(0)),
+      181_090_821,
+    );
+  });
+
+  it("REQ-021: with 0% inflation each payment keeps its nominal value", () => {
+    const rows = buildAmortizationSchedule(case1Input());
+    const today = paymentsInTodayPesos(rows, new Decimal(0));
+    expect(today.every((value, index) => value.equals(rows[index].totalPayment))).toBe(true);
   });
 });

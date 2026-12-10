@@ -2,7 +2,7 @@ export { analyzeLoan } from "./analyze";
 export type { CurrentLoanStatus, ExtraPaymentSavings, LoanAnalysis, TodayPesos } from "./analyze";
 export { MAX_TERM_MONTHS, MIN_TERM_MONTHS, MONTHS_PER_YEAR } from "./constants";
 export { Decimal } from "./decimal";
-export { monthlyDiscountFactor } from "./indicators";
+export { monthlyDiscountFactor, paymentsInTodayPesos } from "./indicators";
 export type { LoanSummary, TodayPesosTotals } from "./indicators";
 export { rateEquivalents, toMonthlyRate } from "./rates";
 export { monthAfter } from "./calendar";

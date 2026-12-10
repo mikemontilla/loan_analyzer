@@ -282,6 +282,7 @@
   "table": {
     "title": "Tabla de amortización",
     "subtitle": "Cada fila es una cuota: cuánto debías antes de pagarla, cómo se repartió tu pago y cuánto quedaste debiendo. Las fechas suponen que la primera cuota se paga el próximo mes.",
+    "todayNote": "La columna «Pago total en pesos de hoy» descuenta la inflación esperada de {rate} E.A.: muestra cuánto vale hoy cada pago. La misma cuota pesa menos a medida que pasan los años.",
     "rowsRegion": "Cuotas del crédito",
     "columns": {
       "period": "Cuota",
@@ -292,6 +293,7 @@
       "monthlyExpenses": "Gastos mensuales",
       "extraPayment": "Abono extra",
       "totalPayment": "Pago total",
+      "totalPaymentToday": "Pago total en pesos de hoy",
       "closingBalance": "Saldo final"
     },
     "showing": "Mostrando {shown} de {total} cuotas",

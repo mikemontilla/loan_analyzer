@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { analyzeLoan, Decimal, type LoanInput } from "@/lib/finance";
+import { analyzeLoan, Decimal, paymentsInTodayPesos, type LoanInput } from "@/lib/finance";
 import { case1Input } from "@/lib/finance/__tests__/helpers";
 import { toCsv } from "../csv";
-import { scheduleToRows } from "../toRows";
+import { scheduleColumns, scheduleToRows } from "../toRows";
 
 const BOM = "﻿";
 const HEADER = ["Cuota", "Fecha", "Saldo inicial"];
@@ -23,6 +23,26 @@ describe("scheduleToRows", () => {
     expect(rows).toHaveLength(240);
     expect(rows[0]).toEqual([1, "ene 2027", 100000000, 1097885, 86153, 0, 0, 1184038, 99913847]);
     expect(rows[239][8]).toBe(0);
+  });
+});
+
+describe("scheduleColumns", () => {
+  it("REQ-021/027: with inflation, the payment in today's pesos follows the total payment", () => {
+    expect(scheduleColumns(false)).not.toContain("totalPaymentToday");
+    expect(scheduleColumns(true).slice(7)).toEqual([
+      "totalPayment",
+      "totalPaymentToday",
+      "closingBalance",
+    ]);
+  });
+});
+
+describe("scheduleToRows with inflation", () => {
+  it("REQ-021/027 case 1 + 5% inflation: adds each payment in today's pesos", () => {
+    const rows = schedule(case1Input());
+    const exported = scheduleToRows(rows, "COP", paymentsInTodayPesos(rows, new Decimal("0.05")));
+    expect(exported[0].slice(7)).toEqual([1184038, 1179233, 99913847]);
+    expect(exported[239][8]).toBe(446251);
   });
 });
 

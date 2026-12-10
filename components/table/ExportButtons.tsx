@@ -2,36 +2,39 @@
 
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import type { CurrencyCode, ScheduleRow } from "@/lib/finance";
+import type { CurrencyCode, Decimal, ScheduleRow } from "@/lib/finance";
 import { toCsv } from "@/lib/export/csv";
 import { toXlsx } from "@/lib/export/excel";
-import { SCHEDULE_COLUMNS, SCHEDULE_MONEY_COLUMNS, scheduleToRows } from "@/lib/export/toRows";
+import { isMoneyColumn, scheduleColumns, scheduleToRows } from "@/lib/export/toRows";
 import { downloadFile } from "./downloadFile";
 
 const CSV_TYPE = "text/csv;charset=utf-8";
 const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-const MONEY_COLUMNS: ReadonlySet<string> = new Set(SCHEDULE_MONEY_COLUMNS);
 
 type Status = "idle" | "preparing" | "error";
 
 interface ExportButtonsProps {
   rows: ScheduleRow[];
   currency: CurrencyCode;
+  /** One per row when inflation is enabled: adds the payment in today's pesos (REQ-021) */
+  todayPayments?: Decimal[];
 }
 
 const BUTTON_CLASS =
   "rounded-md border border-blue-700 px-3 py-1.5 font-semibold text-blue-800 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-60";
 
 // REQ-027: the whole table, not only the rows on screen, as CSV or Excel
-export function ExportButtons({ rows, currency }: ExportButtonsProps) {
+export function ExportButtons({ rows, currency, todayPayments }: ExportButtonsProps) {
   const t = useTranslations("table");
   const labelId = useId();
   const [status, setStatus] = useState<Status>("idle");
-  const titles = SCHEDULE_COLUMNS.map((column) => t(`columns.${column}`));
+  const columns = scheduleColumns(todayPayments !== undefined);
+  const titles = columns.map((column) => t(`columns.${column}`));
+  const cells = () => scheduleToRows(rows, currency, todayPayments);
   const fileName = t("export.fileName");
 
   const downloadCsv = () => {
-    const csv = toCsv(titles, scheduleToRows(rows, currency));
+    const csv = toCsv(titles, cells());
     downloadFile(new Blob([csv], { type: CSV_TYPE }), `${fileName}.csv`);
     setStatus("idle");
   };
@@ -39,11 +42,11 @@ export function ExportButtons({ rows, currency }: ExportButtonsProps) {
   const downloadExcel = async () => {
     setStatus("preparing");
     try {
-      const columns = SCHEDULE_COLUMNS.map((column, index) => ({
+      const excelColumns = columns.map((column, index) => ({
         title: titles[index],
-        money: MONEY_COLUMNS.has(column),
+        money: isMoneyColumn(column),
       }));
-      const buffer = await toXlsx(t("export.sheetName"), columns, scheduleToRows(rows, currency));
+      const buffer = await toXlsx(t("export.sheetName"), excelColumns, cells());
       downloadFile(new Blob([buffer], { type: XLSX_TYPE }), `${fileName}.xlsx`);
       setStatus("idle");
     } catch {
