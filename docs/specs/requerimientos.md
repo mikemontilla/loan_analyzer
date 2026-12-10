@@ -60,7 +60,7 @@ La app analiza siempre el ciclo de vida completo del crédito, desde el desembol
 | REQ-026 | Mostrar una explicación educativa ("¿Qué significa esto?") junto a cada gráfica. | Debería |
 | REQ-027 | Mostrar la tabla de amortización completa y permitir exportarla a CSV y Excel. | Debería |
 | REQ-028 | Permitir compartir el escenario mediante una URL que contenga todos los datos. | Podría |
-| REQ-029 | Recalcular los resultados automáticamente al cambiar cualquier dato. | Debe |
+| REQ-029 | Recalcular los resultados automáticamente al cambiar cualquier dato, cuando el usuario deja de escribir (unos 400 ms sin teclear), sin bloquear la escritura. Mientras tanto, los resultados anteriores se ven atenuados y un aviso dice "Actualizando resultados…". | Debe |
 | REQ-030 | Validar las entradas y mostrar mensajes claros según los escenarios borde de la especificación. | Debe |
 
 ## No funcionales
