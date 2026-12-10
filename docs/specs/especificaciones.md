@@ -85,7 +85,7 @@ Arriba, cuatro cifras grandes; debajo, las gráficas; al final, la tabla complet
 
 **Gráficas:**
 
-1. **Composición de la cuota en el tiempo.** Barras apiladas por mes (o por año en créditos largos): interés vs. capital vs. gastos mensuales. Muestra que al inicio casi todo es interés.
+1. **Composición de la cuota en el tiempo.** Barras apiladas por mes (o por año en créditos de más de 60 cuotas): interés vs. capital vs. gastos mensuales. Muestra que al inicio casi todo es interés. En los créditos agrupados por año, el selector "Ver por: Año / Mes" cambia a un área apilada con todas las cuotas (un trazo por parte, para que dibujar 360 cuotas cueste lo mismo que 24).
 2. **Saldo de la deuda.** Una línea con lo que se debe después de cada cuota, con un punto en cada abono.
 3. **Intereses acumulados.** Una línea con los intereses pagados desde la primera cuota hasta cada cuota, con un punto en cada abono. La explicación dice en qué cuota se completa la mitad de los intereses y, si hay abonos, compara reducir el plazo con reducir la cuota.
 4. **Cuánto ahorra un abono según cuándo lo haga.** Línea del ahorro en intereses si un solo abono se hiciera después de la cuota 1, 2, … n (como máximo 120 puntos). La tarjeta tiene su propio monto y modalidad: por defecto, los del primer abono del usuario o, sin abonos, el 10 % del monto con "reducir el plazo". Con inflación activada, una segunda línea en pesos de hoy.
