@@ -48,7 +48,7 @@ describe("Installment composition chart", () => {
     await case1With([{ amount: "10000000", startPeriod: "12" }]);
     const card = await chart("¿A dónde va tu cuota?");
     expect(text(card.getByRole("note", { name: "¿Qué significa esto?" }))).toContain(
-      "Las barras muestran tus cuotas mensuales, sin los abonos extraordinarios; por tus abonos, terminan en el año 15.",
+      "La gráfica muestra tus cuotas mensuales, sin los abonos extraordinarios; por tus abonos, terminan en el año 15.",
     );
   });
 });
@@ -184,5 +184,49 @@ describe("Extra payment marks", () => {
       const card = await chart(title);
       expect(card.queryByText(/Los puntos marcan tus abonos/)).not.toBeInTheDocument();
     }
+  });
+});
+
+describe("Composition by month", () => {
+  const COMPOSITION = "¿A dónde va tu cuota?";
+  const rowsOf = async (
+    user: Awaited<ReturnType<typeof case1With>>,
+    card: ReturnType<typeof within>,
+  ) => {
+    await user.click(card.getByRole("button", { name: "Ver como tabla" }));
+    const [header, ...rows] = within(card.getByRole("table")).getAllByRole("row");
+    const cells = (row: HTMLElement, role: "cell" | "columnheader") =>
+      within(row)
+        .getAllByRole(role)
+        .map((cell) => text(cell));
+    return { header: cells(header, "columnheader"), rows, cells };
+  };
+
+  it("REQ-022 case 1: switching to months shows every installment's interest and principal", async () => {
+    const user = await case1With();
+    const card = await chart(COMPOSITION);
+    expect(card.getByRole("radio", { name: "Año" })).toBeChecked();
+    await user.click(card.getByRole("radio", { name: "Mes" }));
+    expect(card.getByText(/en cada cuota\./)).toBeInTheDocument();
+    const table = await rowsOf(user, card);
+    expect(table.header).toEqual(["Cuota", "Intereses", "Capital"]);
+    expect(table.rows).toHaveLength(240);
+    expect(table.cells(table.rows[0], "cell")).toEqual(["1", "$ 1.097.885", "$ 86.153"]);
+  });
+
+  it("REQ-022 case 1: by month in percent each installment splits 100%", async () => {
+    const user = await case1With();
+    const card = await chart(COMPOSITION);
+    await user.click(card.getByRole("radio", { name: "Mes" }));
+    await user.click(card.getByRole("radio", { name: "Porcentaje" }));
+    const table = await rowsOf(user, card);
+    expect(table.cells(table.rows[0], "cell")).toEqual(["1", "92,7%", "7,3%"]);
+  });
+
+  it("REQ-022: a loan of up to 60 installments already shows one bar each, so there is no choice", async () => {
+    const user = await startSimulation();
+    await fillLoan(user, { ...CASE_1, termMonths: "60" });
+    const card = await chart(COMPOSITION);
+    expect(card.queryByRole("radio", { name: "Mes" })).not.toBeInTheDocument();
   });
 });

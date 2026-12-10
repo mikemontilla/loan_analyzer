@@ -3,12 +3,14 @@
 import { useTranslations } from "next-intl";
 import { useChartUnit } from "@/hooks/useChartUnit";
 import { useDurationFormat } from "@/hooks/useDurationFormat";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Decimal, type CurrencyCode, type LoanAnalysis } from "@/lib/finance";
 import { toCompositionSeries, toCompositionShares } from "@/lib/charts/series";
 import { CHART_COLORS } from "@/lib/charts/palette";
 import { formatMoney, formatPercent } from "@/lib/format/format";
 import { ChartCard } from "./ChartCard";
+import { ChoiceToggle } from "./ChoiceToggle";
+import { CompositionAreaChart } from "./CompositionAreaChart";
 import type { ExplainerItem } from "./ChartExplainer";
 import { CompositionChart, type CompositionBar } from "./CompositionChart";
 import { UnitToggle } from "./UnitToggle";
@@ -18,13 +20,24 @@ interface CompositionCardProps {
   currency: CurrencyCode;
 }
 
+type Grouping = "year" | "month";
+
 // REQ-022, REQ-026
 export function CompositionCard({ analysis, currency }: CompositionCardProps) {
   const t = useTranslations("charts");
   const tc = useTranslations("charts.composition");
   const duration = useDurationFormat();
   const rows = analysis.amortizationSchedule;
-  const series = useMemo(() => toCompositionSeries(rows), [rows]);
+  const yearly = useMemo(() => toCompositionSeries(rows), [rows]);
+  // Long loans are grouped by year; they can also be seen installment by installment
+  const canShowMonths = yearly.grouping === "year";
+  const [grouping, setGrouping] = useState<Grouping>("year");
+  const byMonth = canShowMonths && grouping === "month";
+  const monthly = useMemo(
+    () => (byMonth ? toCompositionSeries(rows, Number.POSITIVE_INFINITY) : null),
+    [byMonth, rows],
+  );
+  const series = monthly ?? yearly;
   const shares = useMemo(() => toCompositionShares(series), [series]);
   const unit = useChartUnit(currency);
   const shown = unit.percent ? shares : series;
@@ -96,21 +109,49 @@ export function CompositionCard({ analysis, currency }: CompositionCardProps) {
           ? tc(unit.percent ? "subtitleYearPercent" : "subtitleYear")
           : tc(unit.percent ? "subtitleInstallmentPercent" : "subtitleInstallment")
       }
-      controls={<UnitToggle value={unit.unit} onChange={unit.setUnit} />}
+      controls={
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          {canShowMonths && (
+            <ChoiceToggle<Grouping>
+              label={tc("groupingLabel")}
+              options={[
+                { value: "year", label: tc("groupingYear") },
+                { value: "month", label: tc("groupingMonth") },
+              ]}
+              value={grouping}
+              onChange={setGrouping}
+            />
+          )}
+          <UnitToggle value={unit.unit} onChange={unit.setUnit} />
+        </div>
+      }
       legend={bars.map((bar) => ({ label: bar.name, color: bar.color, shape: "rect" }))}
       table={table}
       explainer={explainer}
     >
-      <CompositionChart
-        label={tc("title")}
-        description={t("keyboardHint")}
-        series={shown}
-        bars={bars}
-        keyLabel={keyLabel}
-        axisFormat={unit.axisFormat}
-        format={unit.format}
-        shareScale={unit.percent}
-      />
+      {byMonth ? (
+        <CompositionAreaChart
+          label={tc("title")}
+          description={t("keyboardHint")}
+          series={shown}
+          bars={bars}
+          keyLabel={keyLabel}
+          axisFormat={unit.axisFormat}
+          format={unit.format}
+          shareScale={unit.percent}
+        />
+      ) : (
+        <CompositionChart
+          label={tc("title")}
+          description={t("keyboardHint")}
+          series={shown}
+          bars={bars}
+          keyLabel={keyLabel}
+          axisFormat={unit.axisFormat}
+          format={unit.format}
+          shareScale={unit.percent}
+        />
+      )}
     </ChartCard>
   );
 }

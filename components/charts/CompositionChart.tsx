@@ -38,6 +38,7 @@ export function CompositionChart({
   format,
   shareScale = false,
 }: CompositionChartProps) {
+  const colors = Object.fromEntries(bars.map((bar) => [bar.dataKey, bar.color]));
   return (
     <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
       <BarChart
@@ -65,7 +66,9 @@ export function CompositionChart({
         />
         <Tooltip
           cursor={{ fill: CHART_COLORS.grid, fillOpacity: 0.5 }}
-          content={(props) => <ChartTooltip {...props} title={keyLabel} format={format} />}
+          content={(props) => (
+            <ChartTooltip {...props} title={keyLabel} format={format} colors={colors} />
+          )}
         />
         {bars.map((bar, index) => (
           <Bar

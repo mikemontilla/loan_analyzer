@@ -188,6 +188,9 @@
       "subtitleInstallment": "Intereses, capital y gastos mensuales que pagas en cada cuota.",
       "subtitleYearPercent": "Qué parte de lo que pagas en cada año del crédito va a intereses, capital y gastos mensuales.",
       "subtitleInstallmentPercent": "Qué parte de cada cuota va a intereses, capital y gastos mensuales.",
+      "groupingLabel": "Ver por",
+      "groupingYear": "Año",
+      "groupingMonth": "Mes",
       "interest": "Intereses",
       "principal": "Capital",
       "monthlyExpenses": "Gastos mensuales",
@@ -197,8 +200,8 @@
       "crossover": "Desde la cuota {period} ({time}) pagas más capital que intereses.",
       "crossoverFirst": "Desde la primera cuota pagas más capital que intereses.",
       "why": "Al inicio casi todo es interés porque el interés se calcula sobre el saldo, que es más alto al comienzo. Por eso un abono temprano ahorra más intereses.",
-      "extraPaymentsYear": "Las barras muestran tus cuotas mensuales, sin los abonos extraordinarios; por tus abonos, terminan en el año {year}.",
-      "extraPaymentsInstallment": "Las barras muestran tus cuotas mensuales, sin los abonos extraordinarios; por tus abonos, terminan en la cuota {period} ({time})."
+      "extraPaymentsYear": "La gráfica muestra tus cuotas mensuales, sin los abonos extraordinarios; por tus abonos, terminan en el año {year}.",
+      "extraPaymentsInstallment": "La gráfica muestra tus cuotas mensuales, sin los abonos extraordinarios; por tus abonos, terminan en la cuota {period} ({time})."
     },
     "balance": {
       "title": "Cuánto debes en cada cuota",
