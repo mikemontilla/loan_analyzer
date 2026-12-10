@@ -1,4 +1,4 @@
-import { Decimal, type CurrencyCode } from "@/lib/finance";
+import { Decimal, type CurrencyCode, type YearMonth } from "@/lib/finance";
 import { APP_LOCALE } from "@/lib/i18n/config";
 import { CURRENCIES } from "./currency";
 
@@ -87,6 +87,20 @@ export function formatPercent(rate: Decimal, decimals = 2): string {
   return formatter(`percent:${decimals}`, APP_LOCALE, options).format(
     rounded(new Decimal(rate).times(PERCENT_SCALE), decimals) / PERCENT_SCALE,
   );
+}
+
+const yearMonthFormat = new Intl.DateTimeFormat(APP_LOCALE, {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** REQ-027: the month of an installment, "ene 2027" (Intl's own pattern adds "de"). */
+export function formatYearMonth({ year, month }: YearMonth): string {
+  const parts = yearMonthFormat.formatToParts(Date.UTC(year, month - 1, 1));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((candidate) => candidate.type === type)?.value ?? "";
+  return `${part("month").replace(".", "")} ${part("year")}`;
 }
 
 export function formatInteger(value: Decimal): string {

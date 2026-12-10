@@ -271,5 +271,24 @@
     "years": "{years, plural, one {# año} other {# años}}",
     "months": "{months, plural, one {# mes} other {# meses}}",
     "yearsAndMonths": "{years, plural, one {# año} other {# años}} y {months, plural, one {# mes} other {# meses}}"
+  },
+  "table": {
+    "title": "Tabla de amortización",
+    "subtitle": "Cada fila es una cuota: cuánto debías antes de pagarla, cómo se repartió tu pago y cuánto quedaste debiendo. Las fechas suponen que la primera cuota se paga el próximo mes.",
+    "rowsRegion": "Cuotas del crédito",
+    "columns": {
+      "period": "Cuota",
+      "date": "Fecha",
+      "openingBalance": "Saldo inicial",
+      "interest": "Interés",
+      "principalPaid": "Capital",
+      "monthlyExpenses": "Gastos mensuales",
+      "extraPayment": "Abono extra",
+      "totalPayment": "Pago total",
+      "closingBalance": "Saldo final"
+    },
+    "showing": "Mostrando {shown} de {total} cuotas",
+    "showMore": "Mostrar {count} cuotas más",
+    "showAll": "Mostrar todas"
   }
 }

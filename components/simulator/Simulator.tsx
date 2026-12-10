@@ -9,6 +9,7 @@ import { useLoanSection } from "@/components/form/fieldErrors";
 import { LoanForm } from "@/components/form/LoanForm";
 import { ResultsPanel } from "@/components/results/ResultsPanel";
 import { UpdatingStatus } from "@/components/results/UpdatingStatus";
+import { AmortizationSection } from "@/components/table/AmortizationSection";
 import { useLoanAnalysis } from "@/hooks/useLoanAnalysis";
 import {
   DEFAULT_CONFIG_FORM_VALUES,
@@ -90,6 +91,9 @@ export function Simulator() {
       >
         <ResultsPanel analysis={analysis} input={input} config={config} />
         {analysis && input && <LoanCharts analysis={analysis} input={input} config={config} />}
+        {analysis && (
+          <AmortizationSection rows={analysis.amortizationSchedule} currency={config.currency} />
+        )}
       </div>
       <UpdatingStatus active={isUpdating} />
     </div>
