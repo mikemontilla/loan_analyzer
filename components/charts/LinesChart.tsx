@@ -52,7 +52,7 @@ export function LinesChart<K extends string>({
   return (
     <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
       <LineChart
-        title={label}
+        aria-label={label}
         desc={description}
         data={data}
         margin={{ top: 8, right: 12, bottom: 0, left: 0 }}

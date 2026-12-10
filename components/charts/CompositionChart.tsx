@@ -41,7 +41,7 @@ export function CompositionChart({
   return (
     <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
       <BarChart
-        title={label}
+        aria-label={label}
         desc={description}
         data={series.points}
         margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
