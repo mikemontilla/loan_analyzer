@@ -54,7 +54,7 @@ La app analiza siempre el ciclo de vida completo del crédito, desde el desembol
 | REQ-020 | Mostrar el costo efectivo anual (TIR de los flujos, incluyendo gastos mensuales y costos iniciales). | Debería |
 | REQ-021 | Con la inflación activada, mostrar también los totales y ahorros en pesos de hoy, en una sección propia con tarjetas comparables a las nominales. | Debe |
 | REQ-022 | Mostrar la gráfica de composición de la cuota en el tiempo (interés, capital, gastos mensuales). | Debe |
-| REQ-023 | Mostrar la gráfica del saldo de la deuda con y sin abonos. | Debe |
+| REQ-023 | Mostrar la gráfica del saldo de la deuda y la de los intereses acumulados después de cada cuota, con una marca en cada abono. | Debe |
 | REQ-024 | Mostrar la gráfica de cuánto ahorra un abono según la cuota en que se haga. | Debería |
 | REQ-025 | Con la inflación activada, mostrar la gráfica de total pagado nominal vs. pesos de hoy. | Podría |
 | REQ-026 | Mostrar una explicación educativa ("¿Qué significa esto?") junto a cada gráfica. | Debería |
