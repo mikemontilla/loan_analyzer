@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { Decimal } from "@/lib/finance";
-import { formatInteger, formatMoney, formatPercent, parseLocaleNumber } from "../format";
+import {
+  formatCompactMoney,
+  formatInteger,
+  formatMoney,
+  formatPercent,
+  formatShare,
+  parseLocaleNumber,
+} from "../format";
 
 const NBSP = " ";
 
@@ -65,5 +72,22 @@ describe("parseLocaleNumber", () => {
     expect(parseLocaleNumber("abc")).toBeNull();
     expect(parseLocaleNumber("1,2,3")).toBeNull();
     expect(parseLocaleNumber("12a")).toBeNull();
+  });
+});
+
+describe("formatCompactMoney", () => {
+  it("REQ-004: abbreviates millions for chart axes", () => {
+    // Same "$ " prefix as formatMoney, whatever Intl's compact currency pattern does
+    expect(formatCompactMoney(new Decimal(184_169_079), "COP")).toBe(`$${NBSP}184,2${NBSP}M`);
+    expect(formatCompactMoney(new Decimal(1_500_000), "COP")).toBe(`$${NBSP}1,5${NBSP}M`);
+    expect(formatCompactMoney(new Decimal(0), "COP")).toBe(`$${NBSP}0`);
+  });
+});
+
+describe("formatShare", () => {
+  it("REQ-022/023: a share of a chart shows one decimal only when it has one", () => {
+    expect(formatShare(0.9226798)).toBe("92,3%");
+    expect(formatShare(1)).toBe("100%");
+    expect(formatShare(0)).toBe("0%");
   });
 });

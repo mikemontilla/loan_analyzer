@@ -68,6 +68,11 @@ export function effectiveAnnualCost(input: LoanInput, rows: ScheduleRow[]): Deci
   return monthlyIrr ? monthlyToEffectiveAnnual(monthlyIrr) : null;
 }
 
+/** REQ-021: what one month of expected inflation takes off a peso: 1 / (1 + monthly inflation). */
+export function monthlyDiscountFactor(expectedInflation: Decimal): Decimal {
+  return new Decimal(1).div(effectiveAnnualToMonthly(expectedInflation).plus(1));
+}
+
 // REQ-021: each payment discounted by expected inflation, one month per installment
 export function presentValueTotals(
   input: LoanInput,
@@ -75,7 +80,7 @@ export function presentValueTotals(
   expectedInflation: Decimal,
 ): TodayPesosTotals {
   const start = scheduleStart(input);
-  const factor = new Decimal(1).div(effectiveAnnualToMonthly(expectedInflation).plus(1));
+  const factor = monthlyDiscountFactor(expectedInflation);
   let discount = new Decimal(1);
   let totalPaid = start.initialExtraPayment.plus(upfrontCostsFor(input, start.startPeriod));
   let totalInterest = ZERO;

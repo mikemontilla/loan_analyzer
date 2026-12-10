@@ -80,6 +80,7 @@
   },
   "results": {
     "title": "Resultados",
+    "updating": "Actualizando resultados…",
     "empty": "Completa el monto, la tasa y el plazo para ver los resultados.",
     "summary": {
       "installment": "Cuota mensual",
@@ -114,9 +115,9 @@
     },
     "savings": {
       "title": "Lo que ganas con tus abonos",
-      "earlier": "Con tus abonos ahorras {saved} en intereses y terminas el crédito en la cuota {period}, {months, plural, one {# mes antes} other {# meses antes}}.",
-      "onTime": "Con tus abonos ahorras {saved} en intereses y terminas el crédito en la cuota {period}, en el plazo original.",
-      "lowerInstallment": "Desde la cuota {period}, tu cuota baja a {amount}.",
+      "earlier": "Con tus abonos ahorras {saved} en intereses y terminas el crédito en la cuota {period} ({time}), {earlier} antes.",
+      "onTime": "Con tus abonos ahorras {saved} en intereses y terminas el crédito en la cuota {period} ({time}), en el plazo original.",
+      "lowerInstallment": "Desde la cuota {period} ({time}), tu cuota baja a {amount}.",
       "today": "En pesos de hoy, ese ahorro equivale a {amount}.",
       "unapplied": "{amount} de tus abonos no se aplicaron porque el crédito ya estaba pagado."
     },
@@ -173,5 +174,102 @@
       "reduceInstallment": "Reducir la cuota"
     },
     "principalNote": "Pide por escrito a tu banco que el abono vaya a capital y si debe reducir el plazo o la cuota. Si no lo haces, algunos bancos lo aplican a cuotas futuras y no ahorras intereses."
+  },
+  "charts": {
+    "title": "Cómo se comporta tu crédito",
+    "explainerTitle": "¿Qué significa esto?",
+    "showTable": "Ver como tabla",
+    "hideTable": "Ocultar tabla",
+    "installment": "Cuota {period}",
+    "year": "Año {year}",
+    "composition": {
+      "title": "¿A dónde va tu cuota?",
+      "subtitleYear": "Intereses, capital y gastos mensuales que pagas en cada año del crédito.",
+      "subtitleInstallment": "Intereses, capital y gastos mensuales que pagas en cada cuota.",
+      "subtitleYearPercent": "Qué parte de lo que pagas en cada año del crédito va a intereses, capital y gastos mensuales.",
+      "subtitleInstallmentPercent": "Qué parte de cada cuota va a intereses, capital y gastos mensuales.",
+      "groupingLabel": "Ver por",
+      "groupingYear": "Año",
+      "groupingMonth": "Mes",
+      "interest": "Intereses",
+      "principal": "Capital",
+      "monthlyExpenses": "Gastos mensuales",
+      "yearColumn": "Año",
+      "installmentColumn": "Cuota",
+      "firstInstallment": "En tu primera cuota de {installment}, {interest} ({share}) son intereses y solo {principal} abonan a capital.",
+      "crossover": "Desde la cuota {period} ({time}) pagas más capital que intereses.",
+      "crossoverFirst": "Desde la primera cuota pagas más capital que intereses.",
+      "why": "Al inicio casi todo es interés porque el interés se calcula sobre el saldo, que es más alto al comienzo. Por eso un abono temprano ahorra más intereses.",
+      "extraPaymentsYear": "La gráfica muestra tus cuotas mensuales, sin los abonos extraordinarios; por tus abonos, terminan en el año {year}.",
+      "extraPaymentsInstallment": "La gráfica muestra tus cuotas mensuales, sin los abonos extraordinarios; por tus abonos, terminan en la cuota {period} ({time})."
+    },
+    "balance": {
+      "title": "Cuánto debes en cada cuota",
+      "subtitle": "Saldo pendiente después de cada cuota.",
+      "subtitlePercent": "Lo que aún debes después de cada cuota, como porcentaje del monto prestado.",
+      "balance": "Saldo",
+      "installmentColumn": "Cuota",
+      "slowStart": "Al inicio el saldo baja despacio porque casi toda la cuota se va en intereses: después de la cuota {period} ({time}), a mitad del plazo, todavía debes {balance} de los {principal} que te prestaron.",
+      "paidOff": "Con tus abonos, el saldo llega a {zero} en la cuota {period} ({time}) en lugar de la {baselinePeriod} ({baselineTime}).",
+      "paidOffOnTime": "Con tus abonos, el saldo baja más rápido y la cuota es menor, aunque terminas en la misma cuota {period} ({time})."
+    },
+    "interest": {
+      "title": "¿Cuántos intereses llevas pagados?",
+      "subtitle": "Intereses acumulados después de cada cuota.",
+      "subtitlePercent": "Intereses pagados hasta cada cuota, como porcentaje del total de intereses del crédito.",
+      "line": "Intereses pagados",
+      "installmentColumn": "Cuota",
+      "total": "En total pagas {total} de intereses en {count, plural, one {# cuota} other {# cuotas}} ({time}).",
+      "half": "En la cuota {period} ({time}) ya pagaste la mitad de esos intereses, cuando apenas llevas el {share} de las cuotas.",
+      "why": "La curva sube rápido al inicio y se aplana al final: el interés de cada cuota se calcula sobre lo que debes, y lo que debes baja cuota a cuota.",
+      "afterPayments": "Después de cada abono la curva sube más despacio: debes menos, así que cada cuota trae menos intereses.",
+      "modesQuestion": "¿Reducir el plazo o reducir la cuota?",
+      "modes": "Con los mismos abonos, reducir el plazo ahorra {termSaved} en intereses. Reducir la cuota ahorra {installmentSaved} y baja tu cuota a {installment}.",
+      "modesWithoutInstallment": "Con los mismos abonos, reducir el plazo ahorra {termSaved} en intereses y reducir la cuota ahorra {installmentSaved}.",
+      "modesAdvice": "Reducir la cuota te deja más dinero libre cada mes; reducir el plazo ahorra más intereses."
+    },
+    "timing": {
+      "title": "¿Cuándo conviene abonar?",
+      "subtitle": "Intereses que ahorrarías con un solo abono, según la cuota después de la cual lo hagas.",
+      "amountLabel": "Monto a simular",
+      "modeLabel": "Al abonar",
+      "invalidAmount": "Escribe un monto mayor que 0 para ver la gráfica.",
+      "saved": "Ahorro en intereses",
+      "savedToday": "En pesos de hoy",
+      "periodColumn": "Abono después de la cuota",
+      "tooltipTitle": "Abono después de la cuota {period}",
+      "earlyQuestion": "¿Es mejor abonar al inicio o al final?",
+      "earlyThree": "Un abono de {amount} después de la cuota {period1} ({time1}) ahorra {saved1} en intereses; después de la cuota {period2} ({time2}), {saved2}; y después de la cuota {period3} ({time3}), {saved3}.",
+      "earlyTwo": "Un abono de {amount} después de la cuota {period1} ({time1}) ahorra {saved1} en intereses; después de la cuota {period2} ({time2}), {saved2}.",
+      "earlyYield": "En pesos ahorrados, conviene al inicio. Pero cada peso que abonas rinde siempre la tasa de tu crédito, {rate} E.A.: abonar temprano ahorra más porque ese peso deja de cobrar intereses durante más tiempo.",
+      "smallQuestion": "¿Valen la pena los abonos pequeños?",
+      "small": "Sí: {monthly} al mes desde la cuota 1 ahorran {monthlySaved} y terminan el crédito en la cuota {monthlyEnd} ({monthlyEndTime}) en lugar de la {term} ({termTime}). Abonar lo mismo una vez al año ({annual} desde la cuota 12) ahorra {annualSaved}.",
+      "smallAdvice": "La constancia importa más que el tamaño.",
+      "feesQuestion": "¿Me pueden cobrar por abonar?",
+      "fees": "En Colombia, los créditos en pesos se pueden pagar por anticipado, en todo o en parte, sin penalidad (Ley 1555 de 2012 y Ley 2032 de 2020, para créditos de hasta 880 salarios mínimos). Los créditos de vivienda también se pueden prepagar sin penalidad (Ley 546 de 1999). Al abonar, deja por escrito que el abono va a capital y confirma las condiciones con tu entidad."
+    },
+    "today": {
+      "title": "Tus cuotas en pesos de hoy",
+      "subtitle": "Lo que pagas cada mes (cuota y gastos mensuales) y lo que eso vale en pesos de hoy, con una inflación esperada de {rate} E.A.",
+      "nominal": "Lo que pagas",
+      "today": "En pesos de hoy",
+      "periodColumn": "Cuota",
+      "question": "¿Qué hace la inflación?",
+      "lastInstallment": "Una cuota fija pesa menos cada año en pesos de hoy: tu cuota {period} ({time}), de {nominal}, equivale a {today} de hoy.",
+      "total": "En total pagas {total}; en pesos de hoy, {totalToday}.",
+      "lateSaving": "Por eso el ahorro de un abono tardío vale todavía menos en pesos de hoy."
+    },
+    "keyboardHint": "Usa las flechas izquierda y derecha para recorrer los valores.",
+    "paymentsMarked": "Los puntos marcan tus abonos.",
+    "unit": {
+      "label": "Mostrar en",
+      "money": "Pesos",
+      "percent": "Porcentaje"
+    }
+  },
+  "duration": {
+    "years": "{years, plural, one {# año} other {# años}}",
+    "months": "{months, plural, one {# mes} other {# meses}}",
+    "yearsAndMonths": "{years, plural, one {# año} other {# años}} y {months, plural, one {# mes} other {# meses}}"
   }
 }

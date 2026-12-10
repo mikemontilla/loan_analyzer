@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Decimal } from "../decimal";
-import { savingsByTiming } from "../timing";
+import { savingsByTiming, timingSimulation } from "../timing";
 import type { SimulationConfig } from "../types";
 import { case1Input, expectWithinOnePeso } from "./helpers";
 
@@ -59,5 +59,23 @@ describe("savingsByTiming", () => {
     for (const point of withInflation.filter((p) => p.interestSaved.greaterThan(0))) {
       expect(point.interestSavedToday!.lessThan(point.interestSaved)).toBe(true);
     }
+  });
+});
+
+describe("timingSimulation", () => {
+  it("REQ-024: yields the same points as savingsByTiming, one period at a time", () => {
+    const config: SimulationConfig = {
+      currency: "COP",
+      inflationEnabled: true,
+      expectedInflation: new Decimal("0.05"),
+    };
+    const amount = new Decimal(10_000_000);
+    const simulation = timingSimulation(case1Input(), amount, "reduceTerm", config);
+    const all = savingsByTiming(case1Input(), amount, "reduceTerm", config);
+    expect(simulation.periods).toEqual(all.map((point) => point.period));
+    const at120 = simulation.pointAt(120);
+    const expected = all.find((point) => point.period === 120)!;
+    expect(at120.interestSaved.equals(expected.interestSaved)).toBe(true);
+    expect(at120.interestSavedToday!.equals(expected.interestSavedToday!)).toBe(true);
   });
 });

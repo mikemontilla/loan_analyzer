@@ -85,10 +85,13 @@ Arriba, cuatro cifras grandes; debajo, las gráficas; al final, la tabla complet
 
 **Gráficas:**
 
-1. **Composición de la cuota en el tiempo.** Barras apiladas por mes (o por año en créditos largos): interés vs. capital vs. gastos mensuales. Muestra que al inicio casi todo es interés.
-2. **Saldo de la deuda.** Línea del saldo sin abonos y con abonos, con marcas en cada abono.
-3. **Cuánto ahorra un abono según cuándo lo haga.** Para el monto del abono elegido, línea del ahorro en intereses si se hiciera en la cuota 1, 2, … n. Con inflación activada, una segunda línea en pesos de hoy.
-4. **Nominal vs. pesos de hoy.** Solo con inflación activada. Total pagado en pesos nominales vs. ajustado por inflación, para que se vea cuánto "pesan" de verdad las cuotas futuras.
+1. **Composición de la cuota en el tiempo.** Barras apiladas por mes (o por año en créditos de más de 60 cuotas): interés vs. capital vs. gastos mensuales. Muestra que al inicio casi todo es interés. En los créditos agrupados por año, el selector "Ver por: Año / Mes" cambia a un área apilada con todas las cuotas (un trazo por parte, para que dibujar 360 cuotas cueste lo mismo que 24).
+2. **Saldo de la deuda.** Una línea con lo que se debe después de cada cuota, con un punto en cada abono.
+3. **Intereses acumulados.** Una línea con los intereses pagados desde la primera cuota hasta cada cuota, con un punto en cada abono. La explicación dice en qué cuota se completa la mitad de los intereses y, si hay abonos, compara reducir el plazo con reducir la cuota.
+4. **Cuánto ahorra un abono según cuándo lo haga.** Línea del ahorro en intereses si un solo abono se hiciera después de la cuota 1, 2, … n (como máximo 120 puntos). La tarjeta tiene su propio monto y modalidad: por defecto, los del primer abono del usuario o, sin abonos, el 10 % del monto con "reducir el plazo". Con inflación activada, una segunda línea en pesos de hoy.
+5. **Nominal vs. pesos de hoy.** Solo con inflación activada. Cada pago mensual (cuota y gastos mensuales) en pesos nominales y en pesos de hoy, para que se vea cuánto "pesan" de verdad las cuotas futuras. La explicación da el total pagado en ambos.
+
+Las gráficas de saldo e intereses muestran un solo préstamo, el que se está simulando con sus abonos; comparar préstamos entre sí queda para una vista de comparación aparte. Cada gráfica tiene leyenda (si hay dos series o más), lectura al pasar el cursor, un botón "Ver como tabla" con los mismos datos y la caja "¿Qué significa esto?". Las gráficas de composición, saldo e intereses acumulados tienen un selector "Mostrar en: Pesos / Porcentaje". En porcentaje, cada barra de composición suma 100 %, el saldo se muestra como porcentaje del monto prestado (de 100 % a 0 %) y los intereses acumulados como porcentaje del total de intereses del crédito (de 0 % a 100 % en la última cuota); la tabla sigue la unidad elegida. En las explicaciones y en el resumen de ahorro, cada número de cuota lleva entre paréntesis su equivalencia en años y meses, por ejemplo "la cuota 89 (7 años y 5 meses)". Los créditos de más de 60 cuotas se agrupan por año en la gráfica de composición.
 
 **Tabla de amortización:** cuota, fecha, saldo inicial, interés, capital, gastos mensuales, abono extra, pago total, saldo final. Exportable a CSV y Excel.
 

@@ -4,9 +4,11 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SimulationConfigStep } from "@/components/config/SimulationConfigStep";
 import { ExtraPaymentsEditor } from "@/components/extraPayments/ExtraPaymentsEditor";
+import { LoanCharts } from "@/components/charts/LoanCharts";
 import { useLoanSection } from "@/components/form/fieldErrors";
 import { LoanForm } from "@/components/form/LoanForm";
 import { ResultsPanel } from "@/components/results/ResultsPanel";
+import { UpdatingStatus } from "@/components/results/UpdatingStatus";
 import { useLoanAnalysis } from "@/hooks/useLoanAnalysis";
 import {
   DEFAULT_CONFIG_FORM_VALUES,
@@ -81,7 +83,15 @@ export function Simulator() {
         </h2>
         <ExtraPaymentsEditor {...loanSection} />
       </section>
-      <ResultsPanel analysis={analysis} input={input} config={config} isUpdating={isUpdating} />
+      {/* Older results stay visible, faded, until the new ones are ready */}
+      <div
+        aria-busy={isUpdating}
+        className={`flex flex-col gap-4 transition-opacity ${isUpdating ? "opacity-60" : ""}`}
+      >
+        <ResultsPanel analysis={analysis} input={input} config={config} />
+        {analysis && input && <LoanCharts analysis={analysis} input={input} config={config} />}
+      </div>
+      <UpdatingStatus active={isUpdating} />
     </div>
   );
 }
