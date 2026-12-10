@@ -73,6 +73,16 @@ export function monthlyDiscountFactor(expectedInflation: Decimal): Decimal {
   return new Decimal(1).div(effectiveAnnualToMonthly(expectedInflation).plus(1));
 }
 
+/** REQ-021/027: what each row's total payment is worth today, one month of inflation per row. */
+export function paymentsInTodayPesos(rows: ScheduleRow[], expectedInflation: Decimal): Decimal[] {
+  const factor = monthlyDiscountFactor(expectedInflation);
+  let discount = new Decimal(1);
+  return rows.map((row) => {
+    discount = discount.times(factor);
+    return row.totalPayment.times(discount);
+  });
+}
+
 // REQ-021: each payment discounted by expected inflation, one month per installment
 export function presentValueTotals(
   input: LoanInput,

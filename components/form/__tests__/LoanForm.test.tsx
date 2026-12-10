@@ -1,5 +1,6 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { figure } from "@/test/figures";
 import { CASE_1, fillLoan, loanFields, startSimulation } from "@/test/simulatorHelpers";
 
 describe("LoanForm", () => {
@@ -37,11 +38,10 @@ describe("LoanForm", () => {
   it("REQ-029: results recalculate when the term changes, without pressing any button", async () => {
     const user = await startSimulation();
     await fillLoan(user, CASE_1);
-    expect(await screen.findByText("$ 1.184.038")).toBeInTheDocument();
+    expect(await figure("Cuota mensual")).toBe("$ 1.184.038");
 
     await fillLoan(user, { termMonths: "120" });
-    expect(await screen.findByText("$ 1.503.425")).toBeInTheDocument();
-    expect(screen.queryByText("$ 1.184.038")).not.toBeInTheDocument();
+    await waitFor(async () => expect(await figure("Cuota mensual")).toBe("$ 1.503.425"));
   });
 
   it("REQ-008/REQ-030: an out-of-range term shows its message next to the field", async () => {

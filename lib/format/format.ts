@@ -1,4 +1,4 @@
-import { Decimal, type CurrencyCode } from "@/lib/finance";
+import { Decimal, type CurrencyCode, type YearMonth } from "@/lib/finance";
 import { APP_LOCALE } from "@/lib/i18n/config";
 import { CURRENCIES } from "./currency";
 
@@ -27,7 +27,12 @@ export interface MoneyFormatOptions {
   fractionDigits?: number;
 }
 
-/** REQ-004: the single function that rounds money for display. */
+/** REQ-004: money rounded the way it is shown, as a number for exported files. */
+export function roundMoney(amount: Decimal, currency: CurrencyCode): number {
+  return rounded(amount, CURRENCIES[currency].fractionDigits);
+}
+
+/** REQ-004: the single function that formats money for display. */
 export function formatMoney(
   amount: Decimal,
   currency: CurrencyCode,
@@ -68,7 +73,6 @@ export function formatCompactMoney(amount: Decimal, currency: CurrencyCode): str
   return prefix + compact.format(rounded(amount, 0));
 }
 
-/** Formats a decimal rate (0.14) as a percentage ("14%"). */
 /** REQ-022/023: a chart share (0 to 1), with one decimal only when it has one: "92,3%", "100%". */
 export function formatShare(share: number): string {
   return formatter("share", APP_LOCALE, {
@@ -78,6 +82,7 @@ export function formatShare(share: number): string {
   }).format(share);
 }
 
+/** Formats a decimal rate (0.14) as a percentage ("14,00%"). */
 export function formatPercent(rate: Decimal, decimals = 2): string {
   const options = {
     style: "percent",
@@ -87,6 +92,20 @@ export function formatPercent(rate: Decimal, decimals = 2): string {
   return formatter(`percent:${decimals}`, APP_LOCALE, options).format(
     rounded(new Decimal(rate).times(PERCENT_SCALE), decimals) / PERCENT_SCALE,
   );
+}
+
+const yearMonthFormat = new Intl.DateTimeFormat(APP_LOCALE, {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** REQ-027: the month of an installment, "ene 2027" (Intl's own pattern adds "de"). */
+export function formatYearMonth({ year, month }: YearMonth): string {
+  const parts = yearMonthFormat.formatToParts(Date.UTC(year, month - 1, 1));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((candidate) => candidate.type === type)?.value ?? "";
+  return `${part("month").replace(".", "")} ${part("year")}`;
 }
 
 export function formatInteger(value: Decimal): string {

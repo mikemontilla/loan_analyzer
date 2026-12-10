@@ -30,7 +30,14 @@
     "inflationOff": "Sin inflación",
     "usuryOn": "Tasa de usura: {rate} E.A.",
     "usuryOff": "Sin tasa de usura",
-    "extraPaymentsTitle": "Abonos extraordinarios"
+    "extraPaymentsTitle": "Abonos extraordinarios",
+    "invalidLink": "No pudimos abrir el enlace: está incompleto, fue modificado o es de otra versión de la app. Empezamos con los valores por defecto.",
+    "share": {
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado. Lleva todos los datos de esta simulación: quien lo abra verá este mismo escenario.",
+      "copyFailed": "No se pudo copiar. Copia la dirección que aparece en la barra del navegador.",
+      "incomplete": "Completa los datos del crédito para compartirlo."
+    }
   },
   "loan": {
     "principalLabel": "Monto del crédito",
@@ -271,5 +278,35 @@
     "years": "{years, plural, one {# año} other {# años}}",
     "months": "{months, plural, one {# mes} other {# meses}}",
     "yearsAndMonths": "{years, plural, one {# año} other {# años}} y {months, plural, one {# mes} other {# meses}}"
+  },
+  "table": {
+    "title": "Tabla de amortización",
+    "subtitle": "Cada fila es una cuota: cuánto debías antes de pagarla, cómo se repartió tu pago y cuánto quedaste debiendo. Las fechas suponen que la primera cuota se paga el próximo mes.",
+    "todayNote": "La columna «Pago total en pesos de hoy» descuenta la inflación esperada de {rate} E.A.: muestra cuánto vale hoy cada pago. La misma cuota pesa menos a medida que pasan los años.",
+    "rowsRegion": "Cuotas del crédito",
+    "columns": {
+      "period": "Cuota",
+      "date": "Fecha",
+      "openingBalance": "Saldo inicial",
+      "interest": "Interés",
+      "principalPaid": "Capital",
+      "monthlyExpenses": "Gastos mensuales",
+      "extraPayment": "Abono extra",
+      "totalPayment": "Pago total",
+      "totalPaymentToday": "Pago total en pesos de hoy",
+      "closingBalance": "Saldo final"
+    },
+    "showing": "Mostrando {shown} de {total} cuotas",
+    "showMore": "Mostrar {count} cuotas más",
+    "showAll": "Mostrar todas",
+    "export": {
+      "label": "Descargar la tabla completa",
+      "csv": "Descargar CSV",
+      "excel": "Descargar Excel",
+      "preparing": "Preparando el archivo de Excel…",
+      "error": "No se pudo crear el archivo. Inténtalo de nuevo.",
+      "fileName": "tabla-de-amortizacion",
+      "sheetName": "Tabla de amortización"
+    }
   }
 }

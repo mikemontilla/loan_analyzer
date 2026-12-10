@@ -6,6 +6,7 @@ import {
   formatMoney,
   formatPercent,
   formatShare,
+  formatYearMonth,
   parseLocaleNumber,
 } from "../format";
 
@@ -89,5 +90,12 @@ describe("formatShare", () => {
     expect(formatShare(0.9226798)).toBe("92,3%");
     expect(formatShare(1)).toBe("100%");
     expect(formatShare(0)).toBe("0%");
+  });
+});
+
+describe("formatYearMonth", () => {
+  it("REQ-027: a table date reads as a short month and the year", () => {
+    expect(formatYearMonth({ year: 2027, month: 1 })).toBe("ene 2027");
+    expect(formatYearMonth({ year: 2046, month: 12 })).toBe("dic 2046");
   });
 });
