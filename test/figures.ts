@@ -15,7 +15,9 @@ async function card(label: string, scope: Scope) {
 /** Text of the single-value result figure whose term (`<dt>`) is `label`. */
 export async function figure(label: string, scope: Scope = screen): Promise<string | undefined> {
   const element = await card(label, scope);
-  return normalized(within(element).getByRole("definition").textContent);
+  // The definition holds the value first, then any notes
+  const definition = within(element).getByRole("definition");
+  return normalized((definition.firstElementChild ?? definition).textContent);
 }
 
 /** Values of a figure that compares the loan with and without extra payments, plus its notes. */
