@@ -30,17 +30,17 @@ export function Figure({ label, value, details = [], size = "large" }: FigurePro
       <dt className={LABEL}>{label}</dt>
       {/* Notes stay inside the definition: a <dl> group may only hold <dt> and <dd> (REQ-035) */}
       <dd className="mt-1 flex flex-col">
-        <span
+        <p
           className={`font-semibold break-words text-slate-900 ${
             size === "large" ? "text-2xl" : "text-xl"
           }`}
         >
           {value}
-        </span>
+        </p>
         {details.map((detail) => (
-          <span key={detail} className={DETAIL}>
+          <p key={detail} className={DETAIL}>
             {detail}
-          </span>
+          </p>
         ))}
       </dd>
     </div>

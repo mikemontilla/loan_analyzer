@@ -15,6 +15,11 @@ describe("Figure", () => {
     );
     const card = container.querySelector("dl > div");
     expect([...(card?.children ?? [])].map((child) => child.tagName)).toEqual(["DT", "DD"]);
-    expect(screen.getByRole("definition")).toHaveTextContent("14,38% E.A.Incluye costos.");
+    // Separate paragraphs, so screen readers pause between the value and its note
+    const parts = [...screen.getByRole("definition").children];
+    expect(parts.map((part) => [part.tagName, part.textContent])).toEqual([
+      ["P", "14,38% E.A."],
+      ["P", "Incluye costos."],
+    ]);
   });
 });
