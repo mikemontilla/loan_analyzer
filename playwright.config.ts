@@ -1,9 +1,18 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// The suite runs against a production build, the bundle users get (lazy chunks, prerendered page)
+const PORT = 3200;
+
 export default defineConfig({
   testDir: "./e2e",
-  use: { baseURL: "http://localhost:3000" },
-  webServer: { command: "npm run dev", url: "http://localhost:3000", reuseExistingServer: true },
+  fullyParallel: true,
+  use: { baseURL: `http://localhost:${PORT}` },
+  webServer: {
+    command: `npm run build && npm run start -- --port ${PORT}`,
+    url: `http://localhost:${PORT}`,
+    reuseExistingServer: false,
+    timeout: 180_000,
+  },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },

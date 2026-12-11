@@ -28,18 +28,21 @@ export function Figure({ label, value, details = [], size = "large" }: FigurePro
   return (
     <div className={CARD}>
       <dt className={LABEL}>{label}</dt>
-      <dd
-        className={`mt-1 font-semibold break-words text-slate-900 ${
-          size === "large" ? "text-2xl" : "text-xl"
-        }`}
-      >
-        {value}
-      </dd>
-      {details.map((detail) => (
-        <p key={detail} className={DETAIL}>
-          {detail}
+      {/* Notes stay inside the definition: a <dl> group may only hold <dt> and <dd> (REQ-035) */}
+      <dd className="mt-1 flex flex-col">
+        <p
+          className={`font-semibold break-words text-slate-900 ${
+            size === "large" ? "text-2xl" : "text-xl"
+          }`}
+        >
+          {value}
         </p>
-      ))}
+        {details.map((detail) => (
+          <p key={detail} className={DETAIL}>
+            {detail}
+          </p>
+        ))}
+      </dd>
     </div>
   );
 }
